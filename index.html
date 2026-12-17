@@ -234,6 +234,11 @@ h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.02}
 #tutBox .dots i{border-radius:99px}#tutBox .dots i.on{background:var(--ink)}
 #tutBox small{color:var(--mute)}
 .foot{border-top:1.5px solid var(--ink)}
+.goal{font-size:15px;margin:0 0 8px;padding:10px 12px;border-radius:16px;border:1.5px solid var(--line)}
+.hb{margin:10px 0 4px;border:1.5px dashed var(--line);border-radius:16px;padding:0 14px;font-size:15px}
+.hb summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.hb summary::-webkit-details-marker{display:none}
+.hb summary::before{content:"?";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sky);color:#424242;font-size:13px;flex:none}
+.hb[open]{background:var(--pale);color:#424242}.hb p{margin:0 0 12px}
 </style>
 
 <header class="top"><div class="in">
@@ -281,34 +286,34 @@ const DEL={
  DDR:{n:"DDR",lead:"Erich Honecker, Erster Sekretär des ZK der SED",goal:"Als gleichberechtigter souveräner Staat anerkannt werden, die Grenzen sichern, westlichen Einfluss auf die eigene Bevölkerung begrenzen.",flag:'<svg class="flag" viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/><circle cx="2.5" cy="1.5" r=".55" fill="none" stroke="#c9a227" stroke-width=".18"/></svg>'}
 };
 const R=[
-{k:"Korb I",t:"Sicherheit und Grenzen",q:"Moskau will die Grenzen nach dem Zweiten Weltkrieg festschreiben. Wie sollen sie in der Schlussakte stehen?",
+{k:"Korb I",t:"Sicherheit und Grenzen",tip:"<b>Wer wollte was?</b> Der Osten will die Grenzen von 1945 festschreiben. Die BRD will, dass eine friedliche Grenzänderung möglich bleibt. Gesucht ist eine Lösung, der beide zustimmen können, denn jede Delegation hat ein Vetorecht.",q:"Moskau will die Grenzen nach dem Zweiten Weltkrieg festschreiben. Wie sollen sie in der Schlussakte stehen?",
  quote:["„Die Teilnehmerstaaten betrachten gegenseitig alle ihre Grenzen sowie die Grenzen aller Staaten in Europa als unverletzlich und werden deshalb jetzt und in Zukunft keinen Anschlag auf diese Grenzen verüben.“","Schlussakte, Prinzip III"],
  o:[
  {t:"Die Grenzen werden für endgültig und unveränderlich erklärt.",s:{USA:-1,UdSSR:3,DDR:3,BRD:-3},k:-2,f:"Bonn lehnt ab: Damit wäre die deutsche Einheit für immer ausgeschlossen. Mehrere westliche Staaten stellen sich hinter die BRD, die Verhandlung stockt."},
  {t:"Grenzen gelten als unverletzlich, können aber friedlich und durch Vereinbarung geändert werden.",s:{USA:2,UdSSR:2,DDR:1,BRD:3},k:3,h:1,f:"Der Kompromiss trägt. Der Osten bekommt die Unverletzlichkeit der Grenzen, der Westen die Möglichkeit friedlicher Änderung."},
  {t:"Die Grenzfrage wird ausgeklammert, es gibt nur einen allgemeinen Gewaltverzicht.",s:{USA:1,UdSSR:-3,DDR:-3,BRD:1},k:-3,f:"Für Moskau war die Grenzfrage der Hauptgrund für die ganze Konferenz. Ohne sie droht der Warschauer Pakt mit Abbruch."}],
  real:"Genau dieser Kompromiss steht in der Schlussakte: Prinzip III (Unverletzlichkeit der Grenzen) und in Prinzip I der Satz, dass Grenzen „durch friedliche Mittel und durch Vereinbarung“ verändert werden können. Für die BRD war das 1990 bei der Wiedervereinigung wichtig. Korb I enthält außerdem vertrauensbildende Maßnahmen: Manöver mit mehr als 25.000 Soldaten müssen 21 Tage vorher angekündigt werden."},
-{k:"Korb II",t:"Wirtschaft, Wissenschaft, Technik, Umwelt",q:"Der Osten braucht westliche Technik und Handel. Wie geht ihr mit diesem Wunsch um?",
+{k:"Korb II",t:"Wirtschaft, Wissenschaft, Technik, Umwelt",tip:"<b>Der Tauschhandel:</b> Der Osten will westliche Technik, Handel und Kredite, der Westen will Menschenrechte und Kontakte über den Eisernen Vorhang. Wer etwas gibt, sollte dafür auch etwas bekommen.",q:"Der Osten braucht westliche Technik und Handel. Wie geht ihr mit diesem Wunsch um?",
  quote:["„Die Teilnehmerstaaten werden die Menschenrechte und Grundfreiheiten, einschließlich der Gedanken-, Gewissens-, Religions- oder Überzeugungsfreiheit für alle ohne Unterschied der Rasse, des Geschlechts, der Sprache oder der Religion achten.“","Schlussakte, Prinzip VII. Der Westen machte Zugeständnisse in Korb II von solchen Zusagen abhängig."],
  o:[
  {t:"Wirtschaftliche Zusammenarbeit sofort und ohne Bedingungen vereinbaren.",s:{USA:-2,UdSSR:3,DDR:3,BRD:0},k:1,f:"Der Osten freut sich. Washington warnt: Der Westen gibt sein wichtigstes Druckmittel für Korb III aus der Hand."},
  {t:"Alles als Gesamtpaket: Handel und Technik nur zusammen mit Zusagen für Menschen und Information.",s:{USA:3,UdSSR:1,DDR:0,BRD:2},k:2,h:1,f:"Zäh, aber erfolgreich. Beide Seiten bekommen etwas, keiner bekommt alles. So wird aus drei Körben ein Paket."},
  {t:"Strenge Exportkontrollen beibehalten, kaum Zusammenarbeit.",s:{USA:1,UdSSR:-3,DDR:-3,BRD:-2},k:-3,f:"Der Osten sieht keinen Grund mehr, Zugeständnisse zu machen. Auch die BRD, die viel Handel mit dem Osten treibt, ist unzufrieden."}],
  real:"Die Verhandlungen in Genf (1973 bis 1975) liefen als Gesamtpaket: Der Osten erhielt Korb I und Zusammenarbeit in Korb II (Handel, Industrie, Wissenschaft, Umwelt, Verkehr), der Westen setzte dafür Korb III durch."},
-{k:"Korb III",t:"Menschliche Kontakte und Information",q:"Jetzt geht es um die Menschen: Reisen, Familien, Zeitungen, Rundfunk. Was soll in der Schlussakte stehen?",
+{k:"Korb III",t:"Menschliche Kontakte und Information",tip:"<b>Die drei Körbe:</b> Korb III steht für Familienzusammenführung, Reisen und Besuche, Zeitungen und Informationen, Kultur und Bildung. Aber Vorsicht: Auch der Osten muss zustimmen, sonst gibt es keinen Konsens.",q:"Jetzt geht es um die Menschen: Reisen, Familien, Zeitungen, Rundfunk. Was soll in der Schlussakte stehen?",
  quote:["„Die Teilnehmerstaaten werden in positivem und humanitärem Geist Gesuche von Personen behandeln, die mit Angehörigen ihrer Familie zusammengeführt werden möchten.“","Schlussakte, Korb III, Familienzusammenführung"],
  o:[
  {t:"Sofort freies Reisen, freie Presse und ein Ende der Zensur.",s:{USA:2,UdSSR:-3,DDR:-3,BRD:1},k:-3,f:"Moskau und Ost-Berlin sprechen von Einmischung in innere Angelegenheiten. Der Ostblock droht, die Konferenz platzen zu lassen."},
  {t:"Konkrete Erleichterungen: Familienzusammenführung, Reisen, Arbeit von Journalisten, Austausch in Kultur und Bildung.",s:{USA:2,UdSSR:-1,DDR:-2,BRD:3},k:3,h:1,f:"Der Osten akzeptiert zähneknirschend, weil er Korb I und II will. Er hofft, die Zusagen zu Hause klein halten zu können."},
  {t:"Menschenrechte nur als allgemeines Prinzip, ohne konkrete Zusagen.",s:{USA:-3,UdSSR:2,DDR:3,BRD:-2},k:-2,f:"Für den Westen ist das zu wenig. Ohne Korb III will der US-Kongress das Ergebnis nicht mittragen."}],
  real:"Korb III enthält tatsächlich konkrete Zusagen zu Familienzusammenführung, Eheschließungen zwischen Bürgern verschiedener Staaten, Reisen, Journalisten sowie Kultur und Bildung. Im Osten wurde das später zum Hebel für Bürgerrechtler."},
-{k:"Unterzeichnung",t:"Welche Form bekommt das Dokument?",q:"Der Text steht. Nun stellt sich die Frage, wie verbindlich er sein soll.",
+{k:"Unterzeichnung",t:"Welche Form bekommt das Dokument?",tip:"<b>Auf einen Blick:</b> Die Schlussakte ist kein völkerrechtlicher Vertrag, sondern eine politische Selbstverpflichtung. Unterschrieben wurde am 1. August 1975 in Helsinki.",q:"Der Text steht. Nun stellt sich die Frage, wie verbindlich er sein soll.",
  quote:["„Die Geschichte wird diese Konferenz nicht nach dem beurteilen, was wir heute sagen, sondern nach dem, was wir morgen tun.“","US-Präsident Gerald Ford in Helsinki, 1. August 1975 (übersetzt)"],
  o:[
  {t:"Ein völkerrechtlicher Vertrag, den alle Parlamente ratifizieren müssen.",s:{USA:-2,UdSSR:1,DDR:1,BRD:-2},k:-3,f:"35 Ratifizierungen würden Jahre dauern. Der US-Senat und der Bundestag hätten kaum zugestimmt, die BRD will keinen Ersatz für einen Friedensvertrag."},
- {t:"Eine politisch verpflichtende Erklärung mit vereinbarten Folgetreffen.",s:{USA:2,UdSSR:2,DDR:2,BRD:2},k:3,h:1,f:"Alle können unterschreiben. Die Folgetreffen sorgen dafür, dass die Umsetzung immer wieder überprüft wird."},
+ {t:"Eine politische Selbstverpflichtung ohne Vertrag, dazu regelmäßige Folgetreffen.",s:{USA:2,UdSSR:2,DDR:2,BRD:2},k:3,h:1,f:"Alle können unterschreiben. Die Folgetreffen sorgen dafür, dass die Umsetzung immer wieder überprüft wird."},
  {t:"Die Unterzeichnung verschieben und weiterverhandeln.",s:{USA:-1,UdSSR:-2,DDR:-2,BRD:-1},k:-2,f:"Nach zwei Jahren Genf sind die Delegationen erschöpft. Die Entspannung droht zu kippen."}],
- real:"Die Schlussakte ist kein völkerrechtlicher Vertrag, sondern eine politische Absichtserklärung. Im vierten Teil („Korb IV“) vereinbarten die Staaten Folgetreffen, das erste 1977/78 in Belgrad."}
+ real:"Die Schlussakte ist kein völkerrechtlicher Vertrag, sondern eine politische Selbstverpflichtung. Im vierten Teil („Korb IV“) vereinbarten die Staaten Folgetreffen, das erste 1977/78 in Belgrad."}
 ];
 const Q=[
  {q:"An welchem Tag wurde die Schlussakte unterzeichnet?",a:["1. August 1975","9. November 1975","3. Oktober 1973"],c:0,e:"Am 1. August 1975 in der Finlandia-Halle in Helsinki."},
@@ -316,7 +321,9 @@ const Q=[
  {q:"Welcher europäische Staat nahm nicht teil?",a:["Jugoslawien","Albanien","Schweiz"],c:1,e:"Albanien blieb fern. Das blockfreie Jugoslawien und die neutrale Schweiz waren dabei."},
  {q:"Worum ging es in Korb III?",a:["Abrüstung von Atomwaffen","Handel und Umwelt","Menschliche Kontakte, Information, Kultur und Bildung"],c:2,e:"Korb III regelte die Zusammenarbeit in humanitären Fragen, etwa Familienzusammenführung und Reisen."},
  {q:"Was war der wichtigste Erfolg für die Sowjetunion?",a:["Die Unverletzlichkeit der Nachkriegsgrenzen","Die Aufnahme in die NATO","Ein Ende der Zensur"],c:0,e:"Moskau sah in Prinzip III die Anerkennung der Grenzen nach 1945."},
- {q:"Welche Gruppe berief sich 1977 in der Tschechoslowakei auf die Schlussakte?",a:["Solidarność","Charta 77","Neues Forum"],c:1,e:"Die Charta 77 forderte die Einhaltung der Menschenrechte, die die ČSSR in Helsinki zugesagt hatte."},
+ {q:"Welche Gruppe berief sich 1977 in der ČSSR (Tschechoslowakei) auf die Schlussakte?",a:["Solidarność","Charta 77","Neues Forum"],c:1,e:"Die Charta 77 forderte die Einhaltung der Menschenrechte, die die ČSSR in Helsinki zugesagt hatte."},
+ {q:"Was bedeutet Konsens bei der KSZE?",a:["Die Mehrheit entscheidet","Alle müssen zustimmen, jede Delegation hat ein Vetorecht","Die USA und die UdSSR entscheiden allein"],c:1,e:"Beschlossen wurde nur, was alle 35 Staaten wollten. Ein einziges Nein reichte, wie Malta kurz vor Schluss zeigte."},
+ {q:"Was ist die Schlussakte rechtlich gesehen?",a:["Ein völkerrechtlicher Vertrag","Ein Friedensvertrag nach dem Zweiten Weltkrieg","Eine politische Selbstverpflichtung, kein Vertrag"],c:2,e:"Die Schlussakte musste nicht ratifiziert werden. Trotzdem beriefen sich später viele Menschen im Osten auf sie."},
  {q:"Was wurde 1995 aus der KSZE?",a:["Die Europäische Union","Die OSZE","Der Warschauer Pakt"],c:1,e:"Seit 1995 heißt sie Organisation für Sicherheit und Zusammenarbeit in Europa (OSZE)."}
 ];
 const STEPS=["Delegation","Korb I","Korb II","Korb III","Unterzeichnung","Bilanz","Nachspiel","Quiz"];
@@ -549,15 +556,17 @@ function actions(){
   const A=[["deal","Hinterzimmer-Deal","1 Zugeständnis, 2 Monate: Konsens +10, Ziele −5"],["druck","Druck machen","15 Vertrauen: Ziele +8, Konsens −8"],["rat","Beraten","3 Monate: Vertrauen +12"]];
   return `<div class="acts"><div class="acts-h">Vor der Abstimmung: eine Aktion pro Runde</div>${A.map(a=>`<button class="act" data-act="${a[0]}" ${used||!can[a[0]]||S.picked!==null?"disabled":""}${used===a[0]?' aria-pressed="true"':""}><b>${a[1]}</b><span>${a[2]}</span></button>`).join("")}</div>`;
 }
+const tipHtml=r=>`<details class="hb"><summary>Tipp aus Präsentation und Handout</summary><p>${r.tip}</p></details>`;
 function round(){
   const r=R[S.r],d=DEL[S.del];
   let h=`<div class="kicker">${r.k}, Runde ${S.r+1} von 4, ${d.n}</div><h2>${r.t}</h2><p class="lead">${r.q}</p>`;
   if(S.picked===null){
-    h+=`<p class="secret"><b>Geheimes Ziel:</b> ${SECRET[S.del][0]}. Es wird am Ende aufgedeckt.</p>`;
+    h+=`<p class="goal"><b>Deine Delegation will:</b> ${d.goal}</p><p class="secret"><b>Geheimes Ziel:</b> ${SECRET[S.del][0]}. Es wird am Ende aufgedeckt.</p>`;
     h+=actions();
     if(S.timer)h+=`<div class="timer"><i id="tbar" style="width:${tleft/TMAX*100}%"></i></div><div class="tnum" id="tnum">${tleft} s</div>`;
     h+=`<p class="flash" id="flash" hidden></p>`;
   }
+  if(S.picked===null)h+=tipHtml(r);
   h+=`<div class="opts">`+r.o.map((o,i)=>`<button class="opt${S.picked===i?" pick":""}" data-o="${i}" ${S.picked!==null?"disabled":""}><b>${"ABC"[i]}</b><span>${o.t}</span></button>`).join("")+"</div>";
   if(S.picked!==null){
     const o=r.o[S.picked],my=o.s[S.del],hd=HEAD[S.r][S.picked];
@@ -618,7 +627,7 @@ function leitfrage(){return `<div class="leit"><div class="kicker">Zurück zur L
   <div class="abc"><span><b>A</b> Ja. Die Schlussakte war entscheidend für das Ende des Kalten Krieges.</span><span><b>B</b> Nein. Ein Stück Papier kann keinen Konflikt beenden.</span><span><b>C</b> Teilweise. Die Schlussakte hat etwas dazu beigetragen, aber nicht allein.</span></div>
   <div class="pc"><div><b>Dafür spricht</b><span>Bürgerrechtler wie die Charta 77 beriefen sich auf Korb III. Die Folgetreffen hielten den Druck auf die Regierungen im Osten aufrecht.</span></div><div><b>Dagegen spricht</b><span>Die Schlussakte war kein bindender Vertrag. Den Umbruch 1989 lösten vor allem Wirtschaftskrise, Gorbatschows Reformen und die Menschen auf den Straßen aus.</span></div></div></div>`}
 function quiz(){
-  if(S.qi>=Q.length){return `<div class="kicker">Quiz beendet</div><h2>${S.qs} von ${Q.length} richtig</h2><p class="lead">${S.qs>=6?"Ausgezeichnet, du kennst dich mit Helsinki aus.":S.qs>=4?"Gut gemacht. Ein paar Details lohnen sich noch.":"Spiel noch eine Runde mit einer anderen Delegation."}</p>${leitfrage()}<button class="btn" data-restart>Neu spielen</button> <button class="btn ghost" data-archive>Archiv ansehen</button>`}
+  if(S.qi>=Q.length){return `<div class="kicker">Quiz beendet</div><h2>${S.qs} von ${Q.length} richtig</h2><p class="lead">${S.qs>=8?"Ausgezeichnet, du kennst dich mit Helsinki aus.":S.qs>=5?"Gut gemacht. Ein paar Details lohnen sich noch.":"Spiel noch eine Runde mit einer anderen Delegation."}</p>${leitfrage()}<button class="btn" data-restart>Neu spielen</button> <button class="btn ghost" data-archive>Archiv ansehen</button>`}
   const q=Q[S.qi];
   return `<div class="qprog">Frage ${S.qi+1} von ${Q.length}, ${S.qs} richtig</div><h2>${q.q}</h2><div class="opts">${q.a.map((a,i)=>`<button class="opt${S.qa===null?"":i===q.c?" ok":i===S.qa?" no":""}" data-a="${i}" ${S.qa!==null?"disabled":""}><b>${"ABC"[i]}</b><span>${a}</span></button>`).join("")}</div>
   ${S.qa!==null?`<div class="result"><p><b>${S.qa===q.c?"Richtig.":"Leider falsch."}</b> ${q.e}</p></div><button class="btn" data-qn>${S.qi<Q.length-1?"Nächste Frage":"Ergebnis"}</button>`:""}`;
@@ -739,7 +748,7 @@ function clView(){
       <p class="lead">${CL.db?"Teams: Öffnet diese Seite auf dem Handy, tippt auf „Mit Handy beitreten“ und gebt den Code ein.":"Teilt die Klasse in vier Delegationen ein."} Ein Korb ist nur beschlossen, wenn <b>alle vier Delegationen</b> dieselbe Option wählen.</p>
       <div class="chips">${TEAMS.map(t=>`<span>${DEL[t].n}: <b>${CL.teams[t]?"beigetreten":"ohne Handy"}</b></span>`).join("")}</div>
       <button class="btn" data-cstart>Konferenz eröffnen</button> <button class="btn ghost" data-restart>Beenden</button>`;
-    if(g.phase==="vote")return `<div class="kicker">${r.k}, Abstimmung${g.att===2?" (zweiter Versuch)":""}</div><h2>${r.t}</h2><p class="lead">${r.q}</p>
+    if(g.phase==="vote")return `<div class="kicker">${r.k}, Abstimmung${g.att===2?" (zweiter Versuch)":""}</div><h2>${r.t}</h2><p class="lead">${r.q}</p>${tipHtml(r)}
       <div class="opts">${r.o.map((o,i)=>`<div class="opt ro"><b>${"ABC"[i]}</b><span>${o.t}</span></div>`).join("")}</div>${err}
       <h3>Stimmen der Delegationen</h3><div class="tv">${TEAMS.map(t=>{const v=CL.votes[vkey(t)];return `<div class="tvr"><span>${DEL[t].flag} ${DEL[t].n}</span><em>${v!==undefined?"hat abgestimmt":"wartet"}</em><span class="mini">${[0,1,2].map(i=>`<button data-hv="${t}:${i}" aria-label="${DEL[t].n} wählt ${"ABC"[i]}"${v===i?' aria-pressed="true"':""}>${"ABC"[i]}</button>`).join("")}</span></div>`}).join("")}</div>
       <p class="note">Handy-Stimmen bleiben geheim, bis alle abgestimmt haben. Ohne Handy tippst du die Wahl eines Teams hier ein.</p>`;
@@ -751,7 +760,7 @@ function clView(){
   const d=DEL[CL.team];
   const head=`<div class="kicker">Klassenmodus, Code ${esc(CL.code)}, ${d.n}</div>`;
   if(g.phase==="lobby")return head+`<h2>Ihr seid die Delegation ${d.n}</h2><p class="lead">${d.goal}</p><p class="secret"><b>Geheimes Ziel:</b> ${SECRET[CL.team][0]}</p><p class="note">Wartet, bis die Konferenz auf dem Beamer eröffnet wird.</p>`;
-  if(g.phase==="vote"){const mine=CL.my[vkey(CL.team)];return head+`<h2>${r.t}</h2><p class="lead">${r.q}</p>${err}<div class="opts">${r.o.map((o,i)=>`<button class="opt${mine===i?" pick":""}" data-tv="${i}"><b>${"ABC"[i]}</b><span>${o.t}</span></button>`).join("")}</div>
+  if(g.phase==="vote"){const mine=CL.my[vkey(CL.team)];return head+`<h2>${r.t}</h2><p class="lead">${r.q}</p>${err}${tipHtml(r)}<div class="opts">${r.o.map((o,i)=>`<button class="opt${mine===i?" pick":""}" data-tv="${i}"><b>${"ABC"[i]}</b><span>${o.t}</span></button>`).join("")}</div>
     <p class="note">${mine!==undefined?`Eure Stimme: <b>${"ABC"[mine]}</b>. Ihr könnt sie ändern, bis alle abgestimmt haben.`:"Beratet euch und stimmt ab. Nur wenn alle dasselbe wählen, ist der Korb beschlossen."}</p>`}
   if(g.phase==="reveal")return head+revealHtml(g,false);
   if(g.phase==="event"){const e=EV[g.round][g.ev];return head+`<div class="evcard"><h2>${e.t}</h2><p>${e.d}</p></div><p class="note">Gleich geht es weiter.</p>`}
@@ -804,9 +813,11 @@ const T_INTRO=[
  {s:".dels",t:"Wähle deine Delegation",h:`<p>Du spielst die USA, die UdSSR, die BRD oder die DDR. Jede Delegation will etwas anderes und hat ein <b>geheimes Ziel</b>, das erst am Ende aufgedeckt wird.</p><p>Klick gleich auf eine Delegation, dann erkläre ich dir die erste Runde.</p>`},
  {s:".classbox",t:"Oder als ganze Klasse",h:`<p>Im Klassenmodus läuft das Spiel auf dem Beamer. Vier Teams treten mit dem Handy über einen Konferenz-Code bei und stimmen ab. Ein Korb ist nur beschlossen, wenn alle Teams dasselbe wählen.</p>`}];
 const T_ROUND=[
+ {s:".goal",t:"Was deine Delegation will",h:`<p>Das ist dein Auftrag für die ganze Konferenz. Er steht so auch auf dem Handout unter „Wer wollte was?“.</p>`},
  {s:".secret",t:"Dein geheimes Ziel",h:`<p>Das solltest du bis zum Ende erreichen. Es bringt Extrapunkte, und niemand sonst kennt es.</p>`},
  {s:".acts",t:"Erst eine Aktion (freiwillig)",h:`<ul><li><b>Hinterzimmer-Deal:</b> Kostet ein Zugeständnis. Mehr Konsens, aber etwas weniger für dein Land.</li><li><b>Druck machen:</b> Kostet Vertrauen. Mehr für dein Land, aber der Konsens sinkt.</li><li><b>Beraten:</b> Kostet Zeit und bringt Vertrauen.</li></ul><p>Pro Runde geht nur eine Aktion. Du kannst sie auch auslassen.</p>`},
  {s:".timer",t:"Der Countdown",h:`<p>Für jede Entscheidung hast du ${TMAX} Sekunden. Zögerst du zu lange, werden die anderen ungeduldig und du verlierst Konsens, Vertrauen und Zeit.</p><p>Während der Anleitung ist die Uhr angehalten.</p>`},
+ {s:".hb",t:"Tipp aus Präsi und Handout",h:`<p>Unsicher? Hier steht, was ihr aus der Präsentation und dem Handout dafür wissen müsst. Einfach antippen zum Aufklappen.</p>`},
  {s:".opts",t:"Dann abstimmen",h:`<p>Wähle A, B oder C. Danach siehst du, wie die anderen Delegationen reagieren, <b>was 1975 wirklich beschlossen wurde</b> und was die Zeitungen in Ost und West schreiben.</p>`},
  {t:"So geht es weiter",h:`<ul><li>4 Runden: Korb I, Korb II, Korb III und die Unterzeichnung</li><li>Zwischendurch Ereigniskarten mit echten Ereignissen von 1973 bis 1975</li><li>Am Ende: Bilanz mit deinem geheimen Ziel, Nachspiel bis 1995, Quiz und die Leitfrage</li></ul><p>Viel Erfolg in Helsinki!</p>`}];
 function tutStart(steps,round){
