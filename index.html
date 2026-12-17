@@ -475,18 +475,22 @@ function initHall(){
   H3.ro=new ResizeObserver(size);H3.ro.observe(fig);size();
   let drag=null;
   cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw:H3.yaw,pitch:H3.pitch,rot:H3.rot};H3.mode="hall";camBtns();cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener("pointermove",e=>{if(!drag)return;H3.yaw=Math.max(-1,Math.min(1,drag.yaw-(e.clientX-drag.x)*.006));H3.pitch=Math.max(3,Math.min(15,drag.pitch+(e.clientY-drag.y)*.03))});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;H3.yaw=Math.max(-.95,Math.min(.95,drag.yaw-(e.clientX-drag.x)*.006));H3.pitch=Math.max(3,Math.min(15,drag.pitch+(e.clientY-drag.y)*.03))});
   const up=()=>{drag=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
   H3.calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const v=new THREE.Vector3(),fp=new THREE.Vector3();
+  const HB={x:15.6,z:23.4,zb:12.8,y:15.4};
   const loop=()=>{requestAnimationFrame(loop);H3.t+=.016;
     let goalP,goalL,lf=.05;const me=S.del&&seats.find(s=>s.key===S.del);
     H3.signing=(S.view==="end"||(S.view==="class"&&CL.g&&CL.g.phase==="end"))&&S.ending&&S.ending!=="fail";
     av.visible=false;
     if(H3.mode==="me"&&me){const p=me.g.position,d=new THREE.Vector3(p.x-F.x,0,p.z-F.z).normalize();goalP=new THREE.Vector3(p.x+d.x*3.4,p.y+3,p.z+d.z*3.4);goalL=new THREE.Vector3(p.x*.4,.9,-9)}
     else if(H3.signing&&H3.sign<35&&!drag){goalL=folder.position.clone();goalP=new THREE.Vector3(folder.position.x*.6,folder.position.y+5,folder.position.z+7)}
-    else{const yw=H3.yaw+(drag||H3.calm?0:Math.sin(H3.t*.15)*.12),R=innerWidth<520?20:21;goalL=H3.tgt;goalP=new THREE.Vector3(goalL.x+Math.sin(yw)*R,H3.pitch,goalL.z+Math.cos(yw)*R)}
-    H3.pos.lerp(goalP,lf);H3.look.lerp(goalL,lf);cam.position.copy(H3.pos);cam.lookAt(H3.look);
+    else{const yw=H3.yaw+(drag||H3.calm?0:Math.sin(H3.t*.15)*.12),R=innerWidth<520?20:21;goalL=H3.tgt;let dx=Math.sin(yw)*R,dz=Math.cos(yw)*R,k=1;
+      // Hitbox der Wände: Die Kamera rückt näher, statt durch die Wand zu gehen
+      if(dx>0)k=Math.min(k,(HB.x-goalL.x)/dx);if(dx<0)k=Math.min(k,(-HB.x-goalL.x)/dx);if(dz>0)k=Math.min(k,(HB.z-goalL.z)/dz);
+      goalP=new THREE.Vector3(goalL.x+dx*k,H3.pitch,goalL.z+dz*k)}
+    H3.pos.lerp(goalP,lf);H3.pos.x=Math.max(-HB.x,Math.min(HB.x,H3.pos.x));H3.pos.z=Math.max(-HB.zb,Math.min(HB.z,H3.pos.z));H3.pos.y=Math.max(.6,Math.min(HB.y,H3.pos.y));H3.look.lerp(goalL,lf);cam.position.copy(H3.pos);cam.lookAt(H3.look);
     // Unterzeichnung: die Schlussakte wandert von Tisch zu Tisch
     const signing=H3.signing;
     if(signing&&H3.sign<35)H3.sign=Math.min(35,H3.sign+(H3.calm?35:.016/.45));
