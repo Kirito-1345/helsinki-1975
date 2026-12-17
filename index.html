@@ -1,0 +1,793 @@
+<title>Helsinki 1975</title>
+<meta name="claude:search" content="Interaktives 3D-Lernspiel zur KSZE und zur Schlussakte von Helsinki 1975. Man wählt eine Delegation oder spielt im Klassenmodus mit Teams und verhandelt die drei Körbe in einem nachgebauten Konferenzsaal. Dazu gibt es Ereigniskarten, ein Nachspiel bis 1995, ein Quiz und ein Archiv mit Begriffen. Ein Geschichts-Lernspiel und eine Verhandlungssimulation zum Kalten Krieg.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: Lernspiel für den Unterricht, sachlich mit etwas Spannung
+   IDEA Alvar Aaltos Finlandia-Halle: weißer Carrara-Marmor, schwarzer Granit, der blaue Konzertsaal, Birkenholz
+   PICTURE begehbarer 3D-Plenarsaal in einer Granit-Vitrine; die Verhandlung als Marmor-Blatt daneben
+   COLOUR Verhandlungstisch: Filzgrün #173A2F (Kopf, Saal, Schilder), Grund #ECEEE8, Kupfer #B8532A (deine Delegation, Aktionen), Messing #E2C063 (Leitfrage, Vertrauen)
+   TYPE Archivo: Titel breit (expanded 800), Text normal
+   LAYOUT Tagesordnung als nummerierte Leiste im Granitkopf; Saal links, Verhandlungsblatt rechts; Handy untereinander */
+:root{color-scheme:light dark;--bg:light-dark(#ECEEE8,#0F1A16);--ink:light-dark(#173A2F,#EDF0EA);--mute:light-dark(#4A5C53,#A8C2B6);--blue:light-dark(#2C6B52,#8FD1B3);--blue2:light-dark(#E1EAE4,#1D3029);--or:light-dark(#A94A22,#F2955E);--btnink:#fff;--line:light-dark(#C6D0C9,#2C3F37);--card:light-dark(#FBFBF9,#16241E);--seat:light-dark(#D2DBD5,#2E5546);--good:light-dark(#2B6A45,#7ED39E);--bad:light-dark(#B3301A,#FF8A70);--navy:#173A2F;--amber:#D9B24E;--granite:#173A2F;--hallblue:#E2C063;--birch:#D9B24E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-stretch:125%;letter-spacing:-.01em;font-weight:800;line-height:1.05;margin:0}
+.top{background:var(--granite);color:#F2F1EA;padding-block:18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.top .in{max-width:1240px;margin:auto;display:grid;gap:18px}
+.top h1{font-size:clamp(38px,6vw,72px);font-weight:900;letter-spacing:-.02em;line-height:.95}
+.top p{margin:10px 0 0;color:#B5CABF;font-size:15px;max-width:40em}
+.steps{display:flex;gap:0;flex-wrap:wrap;counter-reset:st;border-top:1px solid #2E5546}
+.steps span{font-size:13px;padding:8px 12px 4px 0;margin-right:12px;color:#8FAEA0;white-space:nowrap;border-top:3px solid transparent;margin-top:-2px;counter-increment:st}.steps span::before{content:counter(st) " ";font-weight:800;color:#6E8F81}
+.steps span.on{color:#fff;font-weight:700;border-top-color:#F2955E}.steps span.on::before{color:#F2955E}
+.steps span.done{color:#DCE6E0}.steps span.done::before{color:var(--birch)}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);align-items:start}
+.hall{position:sticky;top:12px;background:var(--granite);color:#EDF0EA;border-radius:4px;padding:10px 10px 16px;--seat:#2E5546;--mute:#A8C2B6;--blue:#8FD1B3;--or:#F2955E}
+.fig{position:relative;height:clamp(340px,40vw,500px);border-radius:2px;overflow:hidden;background:#0D1A15;touch-action:pan-y}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}
+.fig>canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;max-width:200px;font:700 13px Archivo,sans-serif;padding:3px 8px;border-radius:2px;background:rgba(255,255,255,.94);color:#173A2F;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.lab.me{background:#B8532A;color:#fff}.lab.p{background:#1e8a4c;color:#fff}.lab.n{background:#c0362c;color:#fff}
+.vbtn{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.vbtn button{font:700 13px Archivo,sans-serif;border:0;border-radius:3px;padding:8px 12px;min-height:36px;background:rgba(255,255,255,.88);color:#173A2F;cursor:pointer}
+.vbtn button[aria-pressed=true]{background:#B8532A;color:#fff}
+.vbtn button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hint{position:absolute;left:10px;bottom:8px;margin:0;font-size:13px;color:rgba(255,255,255,.75);pointer-events:none}
+#glmsg[hidden],#signbar[hidden]{display:none}
+#signbar{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);margin:0;background:#ffc24a;color:#1b1f26;font:600 14px Archivo,sans-serif;padding:6px 12px;border-radius:8px;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+.src{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,3vw,40px)}
+.src h2{font-size:clamp(24px,2.6vw,32px);font-weight:800}
+.src ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
+.src a{color:var(--blue)}
+@media(max-width:820px){.src{grid-template-columns:minmax(0,1fr)}}
+#glmsg{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;color:#fff;padding:20px;text-align:center}
+.count{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;padding-inline:4px}
+.count b{font:expanded 800 clamp(30px,4vw,44px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.count small{color:var(--mute);font-size:14px;text-align:right}
+.meters{display:grid;gap:10px;margin-top:12px;padding-inline:4px}
+.meter label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.bar{height:8px;border-radius:1px;background:var(--seat);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:1px;transition:width .6s}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px;padding-inline:4px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.card{border:1px solid var(--line);border-radius:4px;padding:clamp(20px,2.6vw,32px);background:var(--card);box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(26,28,27,.45)}
+.card h2{font-size:clamp(26px,3vw,36px);font-weight:800;margin-bottom:12px}
+.card h3{font-size:19px;font-weight:700;margin:18px 0 8px}
+.kicker{color:var(--blue);font:700 14px Archivo,sans-serif;margin-bottom:8px}
+.lead{font-size:17px;margin:0 0 14px}
+.dels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.del{text-align:left;font:inherit;color:#EDF0EA;background:var(--granite);border:2px solid var(--granite);border-radius:3px;padding:14px;cursor:pointer;display:grid;gap:4px;transition:border-color .15s,transform .15s}
+.del:hover,.del:focus-visible{border-color:var(--or);outline:none;transform:translateY(-2px)}.del span{color:#A8C2B6!important}
+.del strong{font:expanded 800 19px Archivo,sans-serif;display:flex;align-items:center;gap:8px}
+.del span{font-size:14px;color:var(--mute)}
+.flag{width:28px;height:18px;border-radius:1px;flex:none;box-shadow:0 0 0 1px #2E5546}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:13px 15px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;min-height:44px}
+.opt:hover,.opt:focus-visible{border-color:var(--blue);outline:none}
+.opt b{font:expanded 800 16px/28px Archivo,sans-serif;color:var(--card);background:var(--blue);border-radius:2px;flex:none;width:28px;height:28px;text-align:center}
+.opt[disabled]{cursor:default;opacity:.55}
+.opt.pick{opacity:1;border-color:var(--or);box-shadow:0 0 0 2px color-mix(in srgb,var(--or) 30%,transparent)}
+.quote{margin:18px 0 0;padding:4px 0 4px 16px;border-left:3px solid var(--birch);font-size:16px;font-style:italic}
+.quote cite{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:6px}
+.result{margin-top:16px;border-radius:4px;padding:16px;background:var(--blue2)}
+.result p{margin:0 0 8px}
+.reac{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.reac span{font-size:14px;padding:4px 10px;border-radius:3px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.reac .p{border-color:var(--good);color:var(--good)}.reac .n{border-color:var(--bad);color:var(--bad)}
+.hist{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:15px}
+.hist strong{color:var(--or)}
+.btn{font:700 16px Archivo,sans-serif;background:var(--or);color:var(--btnink);border:0;border-radius:3px;padding:12px 20px;min-height:44px;cursor:pointer;margin-top:16px}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0}
+.facts div{border-top:3px solid var(--ink);padding:8px 2px 0}
+.facts b{display:block;font:800 22px/1.15 Archivo,sans-serif;color:var(--blue)}
+.facts span{font-size:13px;color:var(--mute)}
+ul.tl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+ul.tl li{display:grid;grid-template-columns:max-content 1fr;gap:12px;font-size:15px}
+ul.tl b{color:var(--blue);white-space:nowrap}
+.qprog{font-size:14px;color:var(--mute)}
+.opt.ok{border-color:var(--good);opacity:1}.opt.no{border-color:var(--bad);opacity:1}
+.foot{max-width:1240px;margin:auto;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.chips span{border:1px solid var(--line);border-radius:3px;padding:4px 10px;white-space:nowrap}.hall .chips span{border-color:#2E5546}
+.archbtn{margin-left:auto;font:700 14px Archivo,sans-serif;background:#F2F1EA;color:#173A2F;border:0;border-radius:3px;padding:8px 12px;min-height:40px;cursor:pointer}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.acts-h{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mute)}
+.act{text-align:left;font:inherit;color:inherit;background:var(--blue2);border:1.5px solid transparent;border-radius:3px;padding:10px;cursor:pointer;display:grid;gap:2px;min-height:44px}
+.act b{font-size:15px}.act span{font-size:13px;color:var(--mute)}
+.act:hover:not([disabled]),.act:focus-visible{border-color:var(--blue);outline:none}
+.act[disabled]{opacity:.45;cursor:default}.act[aria-pressed=true]{opacity:1;border-color:var(--or)}
+.timer{height:6px;border-radius:1px;background:var(--seat);overflow:hidden;margin-top:4px}
+.timer i{display:block;height:100%;background:var(--blue);transition:width 1s linear}
+.timer i.hot{background:var(--bad)}
+.tnum{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.flash{background:color-mix(in srgb,var(--bad) 14%,transparent);border-left:4px solid var(--bad);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:0 0 10px}
+.secret{font-size:14px;background:var(--blue2);border-radius:3px;padding:8px 12px;margin:0 0 4px}
+.secret.ok{border-left:4px solid var(--good)}.secret.no{border-left:4px solid var(--bad)}
+.news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.news div{background:#F7F6F1;color:#1b1b1b;border:1px solid #d8d2c2;border-radius:6px;padding:10px 12px;font-family:Georgia,serif}
+.news small{display:block;font:600 12px Archivo,sans-serif;color:#6b6252;border-bottom:1px solid #cfc7b4;padding-bottom:4px;margin-bottom:6px}
+.news b{font-size:17px;line-height:1.25}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.evcard{background:#F7F6F1;color:#1b1b1b;border:1px solid #d6d5cc;border-radius:3px;padding:18px 20px;margin-top:8px;box-shadow:0 2px 0 #d8d2c2}
+.evcard h2{color:#1b1b1b}.evcard .note{color:#6b6252}
+.stars{display:flex;align-items:center;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.stars i{width:28px;height:28px;background:var(--seat);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.stars i.on{background:#f2b01e}.stars span{font-weight:600;margin-left:6px}
+.toggles{display:grid;gap:8px;margin-top:12px;font-size:15px}.toggles input{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+ol.best{margin:6px 0 0;padding-left:22px;display:grid;gap:4px;font-size:15px}ol.best li span{margin-right:8px}
+.tlcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.tlc{text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:12px;cursor:pointer;display:grid;gap:4px;align-content:start;min-height:44px}
+.tlc small{color:var(--blue);font-weight:700}.tlc span{font-size:14px;color:var(--mute)}.tlc.open span{color:var(--ink)}
+.tlc[disabled]{opacity:.5;cursor:default}.tlc:hover:not([disabled]){border-color:var(--blue)}
+.arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:10px;margin-top:8px}
+.ac{background:var(--blue2);border-radius:3px;padding:12px;display:grid;gap:4px;font-size:14px}.ac b{font-size:15px}.ac.lock{opacity:.55}
+@media(max-width:560px){.acts{grid-template-columns:minmax(0,1fr)}.news,.tlcards{grid-template-columns:minmax(0,1fr)}}
+.leit{margin:18px 0 6px;background:var(--hallblue);color:#173A2F;border-radius:4px;padding:clamp(18px,2.4vw,26px)}
+.leit .kicker{color:#6B5317}.leit h2{color:#173A2F;font-size:clamp(26px,3vw,36px);margin-bottom:8px}.leit p{margin:0 0 12px}
+.abc{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.abc span{background:#EBD18B;border-radius:3px;padding:8px 14px;font-size:16px;line-height:1.35}.abc b{color:#173A2F;font-family:Archivo,sans-serif;font-stretch:125%;margin-right:6px}
+.pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pc div{background:#EBD18B;border-radius:3px;padding:12px;display:grid;gap:4px;align-content:start;font-size:15px}.pc b{color:#173A2F}
+@media(max-width:560px){.pc{grid-template-columns:minmax(0,1fr)}}
+.cls .solo{display:none!important}
+.classbox{display:grid;gap:6px;margin-top:18px;padding:16px;border-radius:4px;background:var(--blue2);border-left:4px solid var(--blue);font-size:15px}
+.classbox span{color:var(--mute)}.btn.sm{margin-top:4px;padding:9px 14px;font-size:15px}
+.code{font:expanded 800 clamp(56px,9vw,96px)/1 Archivo,sans-serif;letter-spacing:.12em;color:var(--blue);margin:6px 0 10px}
+.tv{display:grid;gap:8px;margin:10px 0}
+.tvr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--blue2);border-radius:3px;padding:10px 12px}
+.tvr>span:first-child{font-weight:600;display:flex;gap:8px;align-items:center;min-width:8em}
+.tvr em{font-style:normal;color:var(--mute);font-size:14px;flex:1}
+.tvr .big{font:expanded 800 26px Archivo,sans-serif;color:var(--blue);margin-left:auto}
+.tvr.me{outline:2px solid var(--or)}
+.mini{display:flex;gap:6px;margin-left:auto}.mini button{font:expanded 800 15px Archivo,sans-serif;width:44px;height:40px;border-radius:3px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.mini button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt.ro{cursor:default}
+.inp{font:expanded 800 22px Archivo,sans-serif;letter-spacing:.2em;text-transform:uppercase;width:100%;max-width:240px;padding:10px 12px;border-radius:3px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.fl{display:block;font-weight:600;margin:14px 0 6px}
+.del.sel{border-color:var(--or);box-shadow:0 0 0 2px color-mix(in srgb,var(--or) 30%,transparent)}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.hall{position:static}.fig{height:300px}}
+@media(max-width:480px){.dels{grid-template-columns:minmax(0,1fr)}.top .in{align-items:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.top .head{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.tutbtn{flex:none;font:700 15px Archivo,sans-serif;background:var(--birch);color:#173A2F;border:0;border-radius:3px;padding:10px 16px;min-height:44px;cursor:pointer;margin-top:8px}
+.tutbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tutHi{position:fixed;z-index:50;border-radius:4px;box-shadow:0 0 0 3px var(--birch),0 0 0 9999px rgba(8,22,17,.66);pointer-events:none;transition:all .25s ease}
+#tutHi.full{box-shadow:0 0 0 9999px rgba(8,22,17,.66)}
+#tutBox{position:fixed;z-index:51;width:min(380px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:4px;padding:18px 20px 16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.55);border-top:5px solid var(--birch)}
+#tutBox:focus{outline:none}
+#tutBox small{display:block;font-weight:700;color:var(--blue);font-size:13px;margin-bottom:4px}
+#tutBox h3{font-size:22px;margin:0 0 8px}
+#tutBox p{margin:0 0 8px;font-size:15.5px;line-height:1.5}
+#tutBox ul{margin:0 0 8px;padding-left:18px;font-size:15px;display:grid;gap:4px}
+#tutBox .tnav{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+#tutBox .tnav .btn{margin:0}
+#tutBox .skip{margin-left:auto;background:none;border:0;color:var(--mute);font:600 14px Archivo,sans-serif;cursor:pointer;min-height:44px;padding:0 4px;text-decoration:underline}
+#tutBox .dots{display:flex;gap:5px;margin-bottom:10px}#tutBox .dots i{width:18px;height:4px;border-radius:1px;background:var(--seat)}#tutBox .dots i.on{background:var(--or)}
+#tutHi[hidden],#tutBox[hidden]{display:none}
+.tutnote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--blue2);border-left:4px solid var(--birch);border-radius:3px;padding:10px 12px;font-size:15px;margin:0 0 14px}
+.tutnote .btn{margin:0}
+@media(prefers-reduced-motion:reduce){#tutHi{transition:none}}
+</style>
+
+<header class="top"><div class="in">
+  <div class="head"><div><h1>Helsinki 1975</h1><p>Verhandle die Schlussakte der KSZE. Finlandia-Halle, 30. Juli bis 1. August 1975.</p></div><button class="tutbtn" id="tutbtn">Anleitung</button></div>
+  <nav class="steps" id="steps" aria-label="Fortschritt"></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <aside class="hall" aria-label="Plenarsaal">
+    <div class="fig" id="fig" role="img" aria-label="3D-Plenarsaal der Finlandia-Halle mit 35 Delegationstischen"><canvas id="cv"></canvas><div id="labels"></div><div class="vbtn"><button data-cam="hall" aria-pressed="true">Saal</button><button data-cam="me" aria-pressed="false">Mein Platz</button></div><p class="hint" id="hint">Ziehen zum Drehen</p><p id="signbar" hidden></p><p id="glmsg" hidden>Die 3D-Ansicht braucht WebGL. Das Spiel funktioniert trotzdem.</p></div>
+    <div class="count"><b id="cnt">35 / 35</b><small id="cntL">Staaten, die zustimmen.<br>Es gilt das Konsensprinzip.</small></div>
+    <div class="meters">
+      <div class="meter"><label><span>Konsens im Saal</span><span id="kv">50</span></label><div class="bar"><i id="kb" style="background:#8FD1B3;width:50%"></i></div></div>
+      <div class="meter solo"><label><span id="zl">Ziele deiner Delegation</span><span id="zv">50</span></label><div class="bar"><i id="zb" style="background:var(--or);width:50%"></i></div></div>
+      <div class="meter solo"><label><span>Vertrauen</span><span id="tv">50</span></label><div class="bar"><i id="trb" style="background:var(--birch);width:50%"></i></div></div>
+      <div class="chips solo"><span>Zeit: <b id="mo">24 Monate</b></span><span>Zugeständnisse: <b id="tok">3</b></span><button class="archbtn" id="arch">Archiv</button></div>
+    </div>
+    <div class="legend"><span style="--c:#3d8bff">Karte hoch: stimmt zu</span><span style="--c:#6E8F81">zögert</span><span style="--c:var(--or)">deine Delegation</span><span style="--c:#2ecc71">Reaktion</span></div>
+  </aside>
+  <section class="card" id="stage" aria-live="polite"></section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="src">
+  <div><h2>So haben wir den Saal nachgebaut</h2><p style="color:var(--mute);font-size:15px;margin:8px 0 0">Grundlage sind Fotos und Bildunterschriften aus Archiven. Was keine Quelle belegt, ist vereinfacht.</p></div>
+  <ul>
+    <li><b>Ort:</b> Großer Konzertsaal der Finlandia-Halle von Alvar Aalto (1971). Für den Gipfel wurde jede zweite Sitzreihe entfernt, um Tische für die Delegationen aufzustellen. <a href="https://en.wikipedia.org/wiki/Finlandia_Hall">Wikipedia</a></li>
+    <li><b>Materialien:</b> weißer Carrara-Marmor, blaue Wandflächen aus finnischer Birke, Eichenparkett, eine 14 Meter breite Bühne aus Podesten. <a href="https://en.wikipedia.org/wiki/Finlandia_Hall">Wikipedia</a></li>
+    <li><b>Delegationstische:</b> Mehrere Personen saßen an einem Tisch, etwa Gerald Ford mit Henry Kissinger und Arthur Hartman. Breschnew saß mit Außenminister Gromyko zu seiner Linken. <a href="https://www.fordlibrarymuseum.gov/galleries/state-trips-abroad-conference-security-and-cooperation-europe-helsinki-finland">Ford Library</a>, <a href="https://webintra.cvce.eu/en/obj/the_soviet_delegation_at_the_helsinki_conference_1975-en-89826c29-fa19-462f-8764-672a23becf94.html">CVCE</a></li>
+    <li><b>Unterzeichnung:</b> Am 1. August 1975 wurde die Schlussakte unter den Staats- und Regierungschefs weitergereicht und unterschrieben, in der Reihenfolge des französischen Alphabets (Allemagne zuerst). <a href="https://fordlibrarymuseum.gov/images/avproj/pop-ups/A5764-10A.html">Ford Library, Foto von David Hume Kennerly</a></li>
+    <li><b>Drumherum:</b> drei heiße Sommertage, ein Drahtzaun um das Gebäude, Soldaten auf Hoteldächern und eine gesperrte Mannerheimintie. <a href="https://museovirasto.fi/en/collection-and-information-services/the_picture_collections/whats-on/articles-in-kamera-magazine-2015/three-sweltering-days-in-helsinki">Finnische Denkmalbehörde</a></li>
+    <li><b>Vereinfacht:</b> die genaue Position der Tische, die Bühnendekoration und die Figuren. Die Sitzordnung folgt hier der Reihenfolge der Unterschriften.</li>
+  </ul>
+</div></section>
+<footer class="band" style="padding-top:0"><div class="foot">Lernspiel zur KSZE-Schlussakte von Helsinki. Die Entscheidungen sind vereinfacht, die Zitate stammen aus der Schlussakte und aus Gerald Fords Rede vom 1. August 1975. Punkte, Reaktionen, Sätze der Spielfiguren und Zeitungsschlagzeilen sind erfunden bzw. vereinfacht. Die Ereigniskarten beschreiben echte Ereignisse.</div></footer>
+<div id="tutHi" hidden></div><div id="tutBox" hidden role="dialog" aria-modal="true" aria-labelledby="tutT" tabindex="-1"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const DEL={
+ USA:{n:"USA",lead:"Präsident Gerald Ford, Außenminister Henry Kissinger",goal:"Das westliche Bündnis zusammenhalten, Entspannung sichern, aber im Osten Zusagen zu Menschenrechten durchsetzen. Zu Hause fürchten Kritiker einen „Ausverkauf Osteuropas“.",flag:'<svg class="flag" viewBox="0 0 19 10"><rect width="19" height="10" fill="#b22234"/><g fill="#fff"><rect y="1.54" width="19" height=".77"/><rect y="3.08" width="19" height=".77"/><rect y="4.62" width="19" height=".77"/><rect y="6.16" width="19" height=".77"/><rect y="7.7" width="19" height=".77"/></g><rect width="7.6" height="5.38" fill="#3c3b6e"/></svg>'},
+ UdSSR:{n:"UdSSR",lead:"Generalsekretär Leonid Breschnew, Außenminister Andrei Gromyko",goal:"Die Grenzen nach 1945 international festschreiben lassen, Zugang zu westlicher Technik und Krediten bekommen, Einmischung in innere Angelegenheiten abwehren.",flag:'<svg class="flag" viewBox="0 0 18 9"><rect width="18" height="9" fill="#cc0000"/><circle cx="3" cy="2" r=".9" fill="#ffd700"/></svg>'},
+ BRD:{n:"BRD",lead:"Bundeskanzler Helmut Schmidt, Außenminister Hans-Dietrich Genscher",goal:"Die deutsche Frage offenhalten (friedliche Grenzänderung), Erleichterungen für Menschen zwischen Ost und West erreichen, die Entspannungspolitik fortsetzen.",flag:'<svg class="flag" viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>'},
+ DDR:{n:"DDR",lead:"Erich Honecker, Erster Sekretär des ZK der SED",goal:"Als gleichberechtigter souveräner Staat anerkannt werden, die Grenzen sichern, westlichen Einfluss auf die eigene Bevölkerung begrenzen.",flag:'<svg class="flag" viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/><circle cx="2.5" cy="1.5" r=".55" fill="none" stroke="#c9a227" stroke-width=".18"/></svg>'}
+};
+const R=[
+{k:"Korb I",t:"Sicherheit und Grenzen",q:"Moskau will die Grenzen nach dem Zweiten Weltkrieg festschreiben. Wie sollen sie in der Schlussakte stehen?",
+ quote:["„Die Teilnehmerstaaten betrachten gegenseitig alle ihre Grenzen sowie die Grenzen aller Staaten in Europa als unverletzlich und werden deshalb jetzt und in Zukunft keinen Anschlag auf diese Grenzen verüben.“","Schlussakte, Prinzip III"],
+ o:[
+ {t:"Die Grenzen werden für endgültig und unveränderlich erklärt.",s:{USA:-1,UdSSR:3,DDR:3,BRD:-3},k:-2,f:"Bonn lehnt ab: Damit wäre die deutsche Einheit für immer ausgeschlossen. Mehrere westliche Staaten stellen sich hinter die BRD, die Verhandlung stockt."},
+ {t:"Grenzen gelten als unverletzlich, können aber friedlich und durch Vereinbarung geändert werden.",s:{USA:2,UdSSR:2,DDR:1,BRD:3},k:3,h:1,f:"Der Kompromiss trägt. Der Osten bekommt die Unverletzlichkeit der Grenzen, der Westen die Möglichkeit friedlicher Änderung."},
+ {t:"Die Grenzfrage wird ausgeklammert, es gibt nur einen allgemeinen Gewaltverzicht.",s:{USA:1,UdSSR:-3,DDR:-3,BRD:1},k:-3,f:"Für Moskau war die Grenzfrage der Hauptgrund für die ganze Konferenz. Ohne sie droht der Warschauer Pakt mit Abbruch."}],
+ real:"Genau dieser Kompromiss steht in der Schlussakte: Prinzip III (Unverletzlichkeit der Grenzen) und in Prinzip I der Satz, dass Grenzen „durch friedliche Mittel und durch Vereinbarung“ verändert werden können. Für die BRD war das 1990 bei der Wiedervereinigung wichtig. Korb I enthält außerdem vertrauensbildende Maßnahmen: Manöver mit mehr als 25.000 Soldaten müssen 21 Tage vorher angekündigt werden."},
+{k:"Korb II",t:"Wirtschaft, Wissenschaft, Technik, Umwelt",q:"Der Osten braucht westliche Technik und Handel. Wie geht ihr mit diesem Wunsch um?",
+ quote:["„Die Teilnehmerstaaten werden die Menschenrechte und Grundfreiheiten, einschließlich der Gedanken-, Gewissens-, Religions- oder Überzeugungsfreiheit für alle ohne Unterschied der Rasse, des Geschlechts, der Sprache oder der Religion achten.“","Schlussakte, Prinzip VII. Der Westen machte Zugeständnisse in Korb II von solchen Zusagen abhängig."],
+ o:[
+ {t:"Wirtschaftliche Zusammenarbeit sofort und ohne Bedingungen vereinbaren.",s:{USA:-2,UdSSR:3,DDR:3,BRD:0},k:1,f:"Der Osten freut sich. Washington warnt: Der Westen gibt sein wichtigstes Druckmittel für Korb III aus der Hand."},
+ {t:"Alles als Gesamtpaket: Handel und Technik nur zusammen mit Zusagen für Menschen und Information.",s:{USA:3,UdSSR:1,DDR:0,BRD:2},k:2,h:1,f:"Zäh, aber erfolgreich. Beide Seiten bekommen etwas, keiner bekommt alles. So wird aus drei Körben ein Paket."},
+ {t:"Strenge Exportkontrollen beibehalten, kaum Zusammenarbeit.",s:{USA:1,UdSSR:-3,DDR:-3,BRD:-2},k:-3,f:"Der Osten sieht keinen Grund mehr, Zugeständnisse zu machen. Auch die BRD, die viel Handel mit dem Osten treibt, ist unzufrieden."}],
+ real:"Die Verhandlungen in Genf (1973 bis 1975) liefen als Gesamtpaket: Der Osten erhielt Korb I und Zusammenarbeit in Korb II (Handel, Industrie, Wissenschaft, Umwelt, Verkehr), der Westen setzte dafür Korb III durch."},
+{k:"Korb III",t:"Menschliche Kontakte und Information",q:"Jetzt geht es um die Menschen: Reisen, Familien, Zeitungen, Rundfunk. Was soll in der Schlussakte stehen?",
+ quote:["„Die Teilnehmerstaaten werden in positivem und humanitärem Geist Gesuche von Personen behandeln, die mit Angehörigen ihrer Familie zusammengeführt werden möchten.“","Schlussakte, Korb III, Familienzusammenführung"],
+ o:[
+ {t:"Sofort freies Reisen, freie Presse und ein Ende der Zensur.",s:{USA:2,UdSSR:-3,DDR:-3,BRD:1},k:-3,f:"Moskau und Ost-Berlin sprechen von Einmischung in innere Angelegenheiten. Der Ostblock droht, die Konferenz platzen zu lassen."},
+ {t:"Konkrete Erleichterungen: Familienzusammenführung, Reisen, Arbeit von Journalisten, Austausch in Kultur und Bildung.",s:{USA:2,UdSSR:-1,DDR:-2,BRD:3},k:3,h:1,f:"Der Osten akzeptiert zähneknirschend, weil er Korb I und II will. Er hofft, die Zusagen zu Hause klein halten zu können."},
+ {t:"Menschenrechte nur als allgemeines Prinzip, ohne konkrete Zusagen.",s:{USA:-3,UdSSR:2,DDR:3,BRD:-2},k:-2,f:"Für den Westen ist das zu wenig. Ohne Korb III will der US-Kongress das Ergebnis nicht mittragen."}],
+ real:"Korb III enthält tatsächlich konkrete Zusagen zu Familienzusammenführung, Eheschließungen zwischen Bürgern verschiedener Staaten, Reisen, Journalisten sowie Kultur und Bildung. Im Osten wurde das später zum Hebel für Bürgerrechtler."},
+{k:"Unterzeichnung",t:"Welche Form bekommt das Dokument?",q:"Der Text steht. Nun stellt sich die Frage, wie verbindlich er sein soll.",
+ quote:["„Die Geschichte wird diese Konferenz nicht nach dem beurteilen, was wir heute sagen, sondern nach dem, was wir morgen tun.“","US-Präsident Gerald Ford in Helsinki, 1. August 1975 (übersetzt)"],
+ o:[
+ {t:"Ein völkerrechtlicher Vertrag, den alle Parlamente ratifizieren müssen.",s:{USA:-2,UdSSR:1,DDR:1,BRD:-2},k:-3,f:"35 Ratifizierungen würden Jahre dauern. Der US-Senat und der Bundestag hätten kaum zugestimmt, die BRD will keinen Ersatz für einen Friedensvertrag."},
+ {t:"Eine politisch verpflichtende Erklärung mit vereinbarten Folgetreffen.",s:{USA:2,UdSSR:2,DDR:2,BRD:2},k:3,h:1,f:"Alle können unterschreiben. Die Folgetreffen sorgen dafür, dass die Umsetzung immer wieder überprüft wird."},
+ {t:"Die Unterzeichnung verschieben und weiterverhandeln.",s:{USA:-1,UdSSR:-2,DDR:-2,BRD:-1},k:-2,f:"Nach zwei Jahren Genf sind die Delegationen erschöpft. Die Entspannung droht zu kippen."}],
+ real:"Die Schlussakte ist kein völkerrechtlicher Vertrag, sondern eine politische Absichtserklärung. Im vierten Teil („Korb IV“) vereinbarten die Staaten Folgetreffen, das erste 1977/78 in Belgrad."}
+];
+const Q=[
+ {q:"An welchem Tag wurde die Schlussakte unterzeichnet?",a:["1. August 1975","9. November 1975","3. Oktober 1973"],c:0,e:"Am 1. August 1975 in der Finlandia-Halle in Helsinki."},
+ {q:"Wie viele Staaten unterzeichneten?",a:["15","35","51"],c:1,e:"35: alle europäischen Staaten außer Albanien, dazu die USA und Kanada."},
+ {q:"Welcher europäische Staat nahm nicht teil?",a:["Jugoslawien","Albanien","Schweiz"],c:1,e:"Albanien blieb fern. Das blockfreie Jugoslawien und die neutrale Schweiz waren dabei."},
+ {q:"Worum ging es in Korb III?",a:["Abrüstung von Atomwaffen","Handel und Umwelt","Menschliche Kontakte, Information, Kultur und Bildung"],c:2,e:"Korb III regelte die Zusammenarbeit in humanitären Fragen, etwa Familienzusammenführung und Reisen."},
+ {q:"Was war der wichtigste Erfolg für die Sowjetunion?",a:["Die Unverletzlichkeit der Nachkriegsgrenzen","Die Aufnahme in die NATO","Ein Ende der Zensur"],c:0,e:"Moskau sah in Prinzip III die Anerkennung der Grenzen nach 1945."},
+ {q:"Welche Gruppe berief sich 1977 in der Tschechoslowakei auf die Schlussakte?",a:["Solidarność","Charta 77","Neues Forum"],c:1,e:"Die Charta 77 forderte die Einhaltung der Menschenrechte, die die ČSSR in Helsinki zugesagt hatte."},
+ {q:"Was wurde 1995 aus der KSZE?",a:["Die Europäische Union","Die OSZE","Der Warschauer Pakt"],c:1,e:"Seit 1995 heißt sie Organisation für Sicherheit und Zusammenarbeit in Europa (OSZE)."}
+];
+const STEPS=["Delegation","Korb I","Korb II","Korb III","Unterzeichnung","Bilanz","Nachspiel","Quiz"];
+const $=id=>document.getElementById(id);
+const S0=()=>({view:"intro",del:null,r:0,picked:null,z:50,k:50,tr:50,mo:24,tok:3,act:null,hist:0,choices:[],ev:null,evs:[],cards:[],timer:true,ending:null,score:0,qi:0,qa:null,qs:0,prev:null,log:[],after:[],talked:[]});
+let S=S0();
+window.claude?.hot?.snapshot?.(()=>S);
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const agree=()=>S.k>=100?35:Math.max(1,Math.round(S.k/100*35));
+// Erfundene Schlagzeilen [Westen, Osten] je Runde und Option
+const HEAD=[
+ [["Bonn wehrt sich: Keine Grenzen für die Ewigkeit","Sowjetischer Friedensvorschlag blockiert"],["Durchbruch in Genf: Grenzen sicher, Wandel möglich","Unverletzlichkeit der Grenzen anerkannt"],["Grenzfrage vertagt, Moskau droht mit Abbruch","Westen sabotiert die Sicherheit Europas"]],
+ [["Kredite ohne Gegenleistung? Kritik am Wirtschaftsdeal","Handel und Fortschritt für alle Völker"],["Paketlösung: Handel nur mit Menschenrechten","Zusammenarbeit zum gegenseitigen Vorteil"],["Exportstopp bleibt, Gespräche stocken","Westliche Embargopolitik gefährdet Entspannung"]],
+ [["Westen fordert Pressefreiheit, Ostblock empört","Grobe Einmischung in innere Angelegenheiten"],["Mehr Besuche, Familien wieder vereint","Kulturaustausch im Geist der Entspannung"],["Menschenrechte nur auf dem Papier?","Souveränität der Staaten gewahrt"]],
+ [["Ratifizierung unsicher, Senat skeptisch","Westen verzögert verbindlichen Frieden"],["35 Staaten unterschreiben in Helsinki","Historischer Sieg der Friedenspolitik"],["Gipfel verschoben, Entspannung in Gefahr","Konferenz durch westliche Kreise verzögert"]]];
+// Erfundene Sätze der Spielfiguren [zufrieden, abwartend, verärgert]
+const PH={USA:["Damit können wir leben.","Wir prüfen das.","Das trägt der Kongress nie mit."],UdSSR:["Ein Schritt zum Frieden.","Moskau muss beraten.","Das ist Einmischung!"],BRD:["Gut für die Menschen.","Bonn hat Bedenken.","So bleibt die deutsche Frage nicht offen!"],DDR:["Ein Erfolg der Entspannung.","Wir warten ab.","Inakzeptabel für unseren Staat!"]};
+// Historische Ereignisse zwischen den Runden
+const EV=[
+ [{id:"oel",y:"Oktober 1973",t:"Ölkrise",d:"Die arabischen Förderländer drosseln das Öl. Der Westen gerät in eine Wirtschaftskrise und wird an stabilem Handel mit dem Osten interessierter.",k:4,mo:-1,tr:0,z:{UdSSR:4,DDR:2}},
+  {id:"guil",y:"Mai 1974",t:"Guillaume-Affäre",d:"Kanzleramtsreferent Günter Guillaume wird als DDR-Spion enttarnt. Willy Brandt tritt zurück, Helmut Schmidt wird Bundeskanzler. Das deutsch-deutsche Klima kühlt ab.",k:-6,mo:0,tr:-5,z:{BRD:-4,DDR:-4}}],
+ [{id:"nelk",y:"April 1974",t:"Nelkenrevolution in Portugal",d:"Ein Militärputsch beendet die Diktatur in Portugal. Im Westen wächst die Sorge vor Instabilität, der Osten beobachtet aufmerksam.",k:-4,mo:-1,tr:0,z:{USA:-3}},
+  {id:"nix",y:"August 1974",t:"Nixon tritt zurück",d:"Nach dem Watergate-Skandal tritt Richard Nixon zurück. Gerald Ford wird Präsident und setzt die Entspannungspolitik mit Kissinger fort. Die Verhandlungen verlieren Zeit.",k:2,mo:-2,tr:0,z:{}}],
+ [{id:"nn",y:"Frühjahr 1975",t:"Die Neutralen vermitteln",d:"Neutrale und blockfreie Staaten wie die Schweiz, Österreich, Schweden, Finnland und Jugoslawien legen Kompromisstexte vor und bauen Brücken zwischen Ost und West.",k:10,mo:-1,tr:5,z:{}},
+  {id:"malta",y:"Juli 1975",t:"Malta blockiert",d:"Kurz vor dem Ziel verweigert Malta seine Zustimmung, bis ein Kapitel über Sicherheit im Mittelmeerraum aufgenommen wird. Ein einziges Nein hält alle 35 auf.",k:-8,mo:-2,tr:0,z:{}},
+  {id:"kongr",y:"Juli 1975",t:"Kritik in den USA",d:"In Amerika warnen Politiker und Exilgruppen, der Westen verrate Osteuropa, wenn er die Grenzen anerkenne. Präsident Ford gerät unter Druck.",k:-3,mo:0,tr:-5,z:{USA:-5}}]];
+// Archiv: freischaltbare Infokarten
+const CARDS={
+ tisch:["Wer saß am Tisch","35 Staaten: 15 NATO-Staaten, 13 Neutrale und Blockfreie (z. B. Finnland, Österreich, Schweiz, Schweden, Jugoslawien) und 7 Staaten des Warschauer Pakts (UdSSR, DDR, Polen, ČSSR, Ungarn, Rumänien, Bulgarien). Albanien fehlte. Finnland war Gastgeber, die DDR saß gleichberechtigt neben der BRD."],
+ tausch:["Wer wollte was","Der Osten wollte die Grenzen von 1945, westliche Technik, Handel und Kredite. Der Westen wollte Menschenrechte, Kontakte über den Eisernen Vorhang und weniger Kriegsgefahr, die BRD außerdem die Möglichkeit friedlicher Grenzänderung. Die Neutralen vermittelten. Am Ende stand ein Tauschhandel: Grenzen gegen Menschenrechte."],
+ k0:["Korb I: Sicherheit und Grenzen","Vor allem dem Osten wichtig. Zehn Grundsätze: Souveräne Gleichheit, Gewaltverzicht, Unverletzlichkeit der Grenzen, territoriale Integrität, friedliche Streitregelung, Nichteinmischung, Achtung der Menschenrechte, Selbstbestimmungsrecht der Völker, Zusammenarbeit, Erfüllung völkerrechtlicher Pflichten. Dazu vertrauensbildende Maßnahmen wie die Ankündigung großer Manöver."],
+ k1:["Korb II: Wirtschaft, Wissenschaft, Technik, Umwelt","Zusammenarbeit in Handel, Forschung, Technik, Verkehr und Umweltschutz. Der Osten erhoffte sich westliche Technik und Kredite."],
+ k2:["Korb III: Menschliche Kontakte und Information","Vor allem dem Westen wichtig. Familienzusammenführung, Reisen und Besuche, Zeitungen und Informationen, Austausch in Kultur und Bildung. Für Bürgerrechtler im Osten wurde das später zum wichtigsten Teil."],
+ k3:["Korb IV: Folgetreffen","Die Staaten vereinbarten, die Umsetzung bei Folgetreffen zu prüfen: Belgrad 1977/78, Madrid 1980 bis 1983, Wien 1986 bis 1989."],
+ oel:["Ölkrise 1973","Ab Oktober 1973 drosselten arabische Förderländer das Öl. Die Preise vervielfachten sich, im Westen gab es autofreie Sonntage."],
+ guil:["Guillaume-Affäre 1974","Günter Guillaume, enger Mitarbeiter von Willy Brandt, spionierte für die DDR. Brandt trat im Mai 1974 zurück."],
+ nelk:["Nelkenrevolution 1974","Am 25. April 1974 stürzte das Militär in Portugal die Diktatur, fast ohne Blutvergießen."],
+ nix:["Nixons Rücktritt 1974","Wegen der Watergate-Affäre trat Richard Nixon im August 1974 zurück. Gerald Ford unterschrieb ein Jahr später in Helsinki."],
+ nn:["Die Neutralen und Blockfreien","Staaten außerhalb von NATO und Warschauer Pakt wirkten in Genf als Vermittler und legten Kompromisstexte vor."],
+ malta:["Malta und das Mittelmeer","Malta setzte durch, dass die Schlussakte einen Abschnitt über Sicherheit und Zusammenarbeit im Mittelmeerraum enthält."],
+ kongr:["Kritik im Westen","Kritiker in den USA sahen in der Anerkennung der Grenzen einen Verrat an Osteuropa. Ford verteidigte die Schlussakte mit dem Hinweis auf Korb III."],
+ a1:["Moskauer Helsinki-Gruppe 1976","Im Mai 1976 gründeten Juri Orlow und andere eine Gruppe, die Verstöße der Sowjetunion gegen die Schlussakte dokumentierte. Viele Mitglieder wurden verhaftet."],
+ a2:["Charta 77","Im Januar 1977 forderten Bürgerrechtler in der Tschechoslowakei, darunter Václav Havel, die Einhaltung der in Helsinki zugesagten Menschenrechte."],
+ a3:["Opposition in Polen","Das Komitee zur Verteidigung der Arbeiter (KOR, 1976) und später die Gewerkschaft Solidarność (1980) beriefen sich auf Menschen- und Bürgerrechte."],
+ a4:["Ausreiseanträge in der DDR","Viele DDR-Bürger beriefen sich in Anträgen auf Ausreise auf die Schlussakte, die im „Neuen Deutschland“ vollständig abgedruckt war."],
+ a7:["Fall der Berliner Mauer 1989","Am 9. November 1989 öffnete die DDR die Grenze. Die Menschen hatten mit Demonstrationen und Ausreisen Druck gemacht, Gorbatschow griff nicht ein."],
+ a5:["Charta von Paris 1990","Im November 1990 erklärten die KSZE-Staaten in Paris die Teilung Europas für beendet."],
+ a6:["Von der KSZE zur OSZE","Seit dem 1. Januar 1995 heißt die Konferenz Organisation für Sicherheit und Zusammenarbeit in Europa, mit Sitz in Wien."]};
+const AFTER=[["1976","a1"],["1977","a2"],["ab 1975","a4"],["1976 bis 1980","a3"],["1989","a7"],["1990","a5"],["1995","a6"]];
+const BEGRIFFE=[["Schlussakte","Abschlusstext der KSZE, kein völkerrechtlicher Vertrag, sondern eine politische Selbstverpflichtung"],["Korb","Themenbereich der Verhandlungen"],["Konsens","Alle müssen zustimmen, jede Delegation hat ein Vetorecht"],["Détente","Entspannungspolitik zwischen Ost und West"],["Eiserner Vorhang","Grenze zwischen Ost- und Westeuropa"],["Delegation","Gesandte eines Staates"],["Dissident","Regierungskritiker im Ostblock"],["OSZE","Nachfolgerin der KSZE, seit 1995"]];
+const SECRET={
+ USA:["Korb III mit konkreten Zusagen durchsetzen",()=>S.choices[2]!==2],
+ UdSSR:["Die Unverletzlichkeit der Grenzen festschreiben",()=>S.choices[0]!==2],
+ BRD:["Familienzusammenführung in die Schlussakte bringen",()=>S.choices[2]!==2],
+ DDR:["Gleichberechtigt neben der BRD unterschreiben",()=>S.ending!=="fail"]};
+
+const H3={};
+// Reihenfolge der Unterschriften unter der Schlussakte (französisches Alphabet)
+const NAMES=["BRD","DDR","USA","Österreich","Belgien","Bulgarien","Kanada","Zypern","Dänemark","Spanien","Finnland","Frankreich","Großbritannien","Griechenland","Ungarn","Irland","Island","Italien","Liechtenstein","Luxemburg","Malta","Monaco","Norwegen","Niederlande","Polen","Portugal","Rumänien","San Marino","Heiliger Stuhl","Schweden","Schweiz","Tschechoslowakei","Türkei","UdSSR","Jugoslawien"];
+const KEYIDX={BRD:0,DDR:1,USA:2,UdSSR:33};
+function cTex(w,h,fn,rep){const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=4;return t}
+function initHall(){
+  const fig=$("fig"),cv=$("cv");
+  const fail=()=>{$("glmsg").hidden=false};
+  if(!window.THREE){fail();return}
+  let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){fail();return}
+  r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputEncoding=THREE.sRGBEncoding;
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0d1a15);sc.fog=new THREE.Fog(0x0d1a15,34,60);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,120);
+  sc.add(new THREE.HemisphereLight(0xfffaf0,0x3a3026,.7));
+  const sun=new THREE.DirectionalLight(0xfff3e0,.75);sun.position.set(-6,18,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:50});sc.add(sun);
+  const spot=new THREE.SpotLight(0xffe9c4,.8,40,.6,.5);spot.position.set(0,12,0);spot.target.position.set(0,0,-11);sc.add(spot,spot.target);
+  const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
+  const add=(geo,mat,x,y,z,par)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(par||sc).add(m);return m};
+  const F=new THREE.Vector3(0,0,-12);
+  // Eichenparkett
+  const parq=cTex(256,256,(g,w,h)=>{for(let y=0;y<8;y++)for(let x=0;x<2;x++){const o=(y%2)*64;g.fillStyle=`hsl(32,${38+((x*7+y*13)%9)}%,${46+((x*5+y*11)%7)}%)`;g.fillRect(x*128+o-128,y*32,128,32);g.fillRect(x*128+o,y*32,128,32);g.strokeStyle="rgba(60,35,15,.35)";g.strokeRect(x*128+o,y*32,128,32)}},[14,14]);
+  const floor=add(new THREE.PlaneGeometry(40,40),M(0xffffff,{map:parq,roughness:.6}),0,0,-2);floor.rotation.x=-Math.PI/2;
+  // Wände: weißer Marmor, blaue Flächen aus finnischer Birke (asymmetrischer Saal)
+  const white=M(0xf3f1ec,{roughness:.5}),blue=M(0x2e4f7c,{roughness:.7});
+  add(new THREE.BoxGeometry(.4,10,34),white,-17,5,-1);
+  for(let z=-14;z<=10;z+=2.2)add(new THREE.BoxGeometry(.3,7.5,1.5),blue,-16.7,4.3,z);
+  add(new THREE.BoxGeometry(.4,10,34),white,17,5,-1);
+  for(let z=-15;z<=12;z+=.9)add(new THREE.BoxGeometry(.5,10,.25),M(0xfbfaf7,{roughness:.4}),16.6,5,z);
+  add(new THREE.BoxGeometry(34,10,.4),white,0,5,15);
+  add(new THREE.BoxGeometry(34,.5,3),white,0,4.2,13.4);add(new THREE.BoxGeometry(34,1,.25),blue,0,4.9,11.95);
+  // Bühne (14 m breit, aus modularen Podesten) mit Vorhang und Präsidium
+  for(let i=-3;i<=3;i++)add(new THREE.BoxGeometry(2.3,.9,4.4),M(0x9a6b3f,{roughness:.55}),i*2.32,.45,-10.9);
+  const curt=cTex(512,256,(g,w,h)=>{g.fillStyle="#d9d3c7";g.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){g.fillStyle=`rgba(90,80,60,${.05+.08*((x/8)%3)})`;g.fillRect(x,0,4,h)}g.fillStyle="rgba(46,79,124,.25)";for(let y=40;y<h;y+=70)g.fillRect(0,y,w,6)});
+  add(new THREE.PlaneGeometry(17,7.5),M(0xffffff,{map:curt}),0,4.6,-13.2);
+  add(new THREE.BoxGeometry(8,.75,1.2),M(0xfafafa,{roughness:.9}),0,1.28,-11.6);
+  const suit=M(0x262b36),skin=M(0xe2bb98,{roughness:.9});
+  const person=(par,x,z,y)=>{add(new THREE.CylinderGeometry(.17,.24,.75,12),suit,x,y+.5,z,par);add(new THREE.SphereGeometry(.15,16,12),skin,x,y+1.05,z,par)};
+  [-3,-1.5,0,1.5,3].forEach(x=>person(sc,x,-12.4,.9));
+  add(new THREE.BoxGeometry(.8,1.2,.6),M(0x9a6b3f,{roughness:.5}),-4.6,1.5,-9.4);
+  const folder=add(new THREE.BoxGeometry(.6,.06,.45),M(0x8b1e1e,{emissive:0xffcc66,emissiveIntensity:0}),0,1.7,-11.5);
+  // 35 Delegationstische in Reihen, jede zweite Sitzreihe wurde für die Tische entfernt
+  const rows=[5,6,7,8,9],seats=[],cardMat=M(0xffffff,{emissive:0x4d93ff,emissiveIntensity:.35});let n=0;
+  rows.forEach((c,ri)=>{const R=8+ri*2.4,step=2.75/R,y=ri*.32;
+    if(ri){const A=step*c/2+.04,f0=-A-Math.PI/2,f1=A-Math.PI/2,ro=R+1.2,rin=R-1.2,sh=new THREE.Shape();sh.moveTo(ro*Math.cos(f0),ro*Math.sin(f0));sh.absarc(0,0,ro,f0,f1,false);sh.lineTo(rin*Math.cos(f1),rin*Math.sin(f1));sh.absarc(0,0,rin,f1,f0,true);const pl=add(new THREE.ExtrudeGeometry(sh,{depth:y,bevelEnabled:false,curveSegments:48}),M(0x8a5a33,{roughness:.6}),F.x,0,F.z);pl.rotation.x=-Math.PI/2;pl.castShadow=false}
+    for(let j=0;j<c;j++,n++){
+    const a=-step*(c-1)/2+step*j,g=new THREE.Group();g.position.set(F.x+Math.sin(a)*R,y,F.z+Math.cos(a)*R);g.lookAt(F.x,y,F.z);sc.add(g);
+    add(new THREE.BoxGeometry(2.55,.1,.6),M(0xd8b88a,{roughness:.5}),0,.75,0,g);
+    add(new THREE.BoxGeometry(2.55,.7,.06),M(0x3a2a1e),0,.38,.28,g);
+    const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.22),new THREE.MeshBasicMaterial({map:cTex(320,64,(q,w,h)=>{q.fillStyle="#fff";q.fillRect(0,0,w,h);q.fillStyle="#111";q.font=`600 ${NAMES[n].length>13?26:32}px Archivo,sans-serif`;q.textAlign="center";q.textBaseline="middle";q.fillText(NAMES[n],w/2,h/2+2)})}));
+    plate.position.set(0,.56,.32);g.add(plate);
+    [-.8,0,.8].forEach(x=>{add(new THREE.BoxGeometry(.5,.8,.08),M(0x2e4f7c),x,.5,-.85,g);person(g,x,-.5,0)});
+    const lm=M(0x55606e,{emissive:0x000000});add(new THREE.CylinderGeometry(.07,.09,.12,12),lm,1.05,.86,.1,g);
+    const card=add(new THREE.BoxGeometry(.34,.22,.03),cardMat,.3,1.55,-.5,g),stick=add(new THREE.CylinderGeometry(.015,.015,.5,6),suit,.3,1.25,-.5,g);
+    let key=null;for(const k in KEYIDX)if(KEYIDX[k]===n)key=k;
+    seats.push({g,lm,card,stick,key,n,prio:ri+Math.abs(a)*2});}});
+  const order=seats.slice().sort((p,q)=>p.prio-q.prio);
+  const av=new THREE.Group();add(new THREE.CylinderGeometry(.2,.28,.9,14),M(0xe8501e),0,.55,0,av);add(new THREE.SphereGeometry(.18,16,12),skin,0,1.2,0,av);
+  add(new THREE.ConeGeometry(.16,.3,12),M(0xff8a4c,{emissive:0xff5a1a,emissiveIntensity:.6}),0,1.75,0,av).rotation.x=Math.PI;
+  add(new THREE.BoxGeometry(.12,.12,.2),skin,0,1.18,.18,av);av.position.set(0,0,-6.6);av.visible=false;sc.add(av);
+  const tier=(x,z)=>{const dx=x-F.x,dz=z-F.z,d=Math.hypot(dx,dz),an=Math.atan2(dx,dz);for(let ri=4;ri>=1;ri--){const R=8+ri*2.4,sp=2.75/R*rows[ri]/2+.04;if(Math.abs(d-R)<=1.2&&Math.abs(an)<=sp)return ri*.32}return 0};
+  const pv=new THREE.Vector3();
+  const walkable=(x,z)=>{if(Math.abs(x)>15.6||z>7.5||z<-12.8)return false;if(z<-8.6&&Math.abs(x)<8.2)return false;
+    for(const s of seats){if(Math.abs(s.g.position.x-x)>3||Math.abs(s.g.position.z-z)>3)continue;pv.set(x,s.g.position.y+.5,z);s.g.worldToLocal(pv);if(Math.abs(pv.x)<1.45&&pv.z>-1.15&&pv.z<.5)return false}return true};
+  const pois=seats.filter(s=>s.key).map(s=>({id:s.key,x:s.g.position.x,z:s.g.position.z})).concat([{id:"pult",x:-4.6,z:-8.4},{id:"praes",x:0,z:-8.4}]);
+  const labels={};for(const k in KEYIDX){const d=document.createElement("div");d.className="lab";$("labels").appendChild(d);labels[k]=d}
+  Object.assign(H3,{av,keys:{},rot:0,near:null,r,sc,cam,seats,order,labels,folder,F,mode:"hall",yaw:0,pitch:10,tgt:new THREE.Vector3(0,1,-4),pos:new THREE.Vector3(0,26,34),look:new THREE.Vector3(0,1,-5),t:0,sign:0});
+  const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?58:44;cam.updateProjectionMatrix()};
+  H3.ro=new ResizeObserver(size);H3.ro.observe(fig);size();
+  let drag=null;
+  cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw:H3.yaw,pitch:H3.pitch,rot:H3.rot};H3.mode="hall";camBtns();cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;H3.yaw=Math.max(-1,Math.min(1,drag.yaw-(e.clientX-drag.x)*.006));H3.pitch=Math.max(3,Math.min(17,drag.pitch+(e.clientY-drag.y)*.03))});
+  const up=()=>{drag=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  H3.calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const v=new THREE.Vector3(),fp=new THREE.Vector3();
+  const loop=()=>{requestAnimationFrame(loop);H3.t+=.016;
+    let goalP,goalL,lf=.05;const me=S.del&&seats.find(s=>s.key===S.del);
+    H3.signing=(S.view==="end"||(S.view==="class"&&CL.g&&CL.g.phase==="end"))&&S.ending&&S.ending!=="fail";
+    av.visible=false;
+    if(H3.mode==="me"&&me){const p=me.g.position,d=new THREE.Vector3(p.x-F.x,0,p.z-F.z).normalize();goalP=new THREE.Vector3(p.x+d.x*3.4,p.y+3,p.z+d.z*3.4);goalL=new THREE.Vector3(p.x*.4,.9,-9)}
+    else if(H3.signing&&H3.sign<35&&!drag){goalL=folder.position.clone();goalP=new THREE.Vector3(folder.position.x*.6,folder.position.y+5,folder.position.z+7)}
+    else{const yw=H3.yaw+(drag||H3.calm?0:Math.sin(H3.t*.15)*.12),R=15.5;goalL=H3.tgt;goalP=new THREE.Vector3(goalL.x+Math.sin(yw)*R,H3.pitch,goalL.z+Math.cos(yw)*R)}
+    H3.pos.lerp(goalP,lf);H3.look.lerp(goalL,lf);cam.position.copy(H3.pos);cam.lookAt(H3.look);
+    // Unterzeichnung: die Schlussakte wandert von Tisch zu Tisch
+    const signing=H3.signing;
+    if(signing&&H3.sign<35)H3.sign=Math.min(35,H3.sign+(H3.calm?35:.016/.45));
+    if(!signing)H3.sign=0;
+    const si=Math.min(34,Math.floor(H3.sign));
+    if(signing){seats[si].g.getWorldPosition(fp);fp.y+=.85;if(H3.sign>=35){fp.set(0,1.7,-11.5)}folder.position.lerp(fp,.15);folder.material.emissiveIntensity=.8}
+    else{folder.position.set(0,1.7,-11.5);folder.material.emissiveIntensity=0}
+    seats.forEach(s=>{if(signing){const done=s.n<H3.sign;s.lm.color.setHex(done?0xffc24a:0x55606e);s.lm.emissive.setHex(done?0xffb020:0);s.lm.emissiveIntensity=done?1:0}
+      const tgt=s.up?1:0;s.card.scale.y+=(tgt-s.card.scale.y)*.12;s.card.visible=s.stick.visible=s.card.scale.y>.05});
+    const sb=$("signbar");sb.hidden=!signing;if(signing)sb.textContent=H3.sign>=35?"Alle 35 Staaten haben am 1. August 1975 unterschrieben":`Die Schlussakte wird weitergereicht: ${NAMES[si]} unterschreibt (${si+1}/35)`;
+    r.render(sc,cam);
+    const w=fig.clientWidth,h=fig.clientHeight;
+    seats.forEach(s=>{if(!s.key)return;s.g.getWorldPosition(v);v.y+=2;v.project(cam);const L=labels[s.key];
+      L.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`;L.hidden=v.z>1});
+  };
+  loop();H3.ok=true;
+}
+function camBtns(){document.querySelectorAll("[data-cam]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cam===H3.mode))}
+function seats(){
+  if(!H3.ok)return;
+  const n=agree(),reac=S.view==="round"&&S.picked!==null?R[S.r].o[S.picked].s:null;
+  const others=H3.order.filter(s=>s.key!==S.del),lit=new Set(others.slice(0,S.del?n-1:n));
+  H3.seats.forEach(s=>{
+    let col=0x55606e,em=0x000000,up=lit.has(s);
+    if(S.ending==="fail"&&(S.view==="end"||S.view==="after"||S.view==="quiz"||(S.view==="class"&&CL.g&&CL.g.phase==="end"))){s.lm.color.setHex(0xff4d4d);s.lm.emissive.setHex(0xff2020);s.lm.emissiveIntensity=.8;s.up=false;if(s.key){H3.labels[s.key].className="lab n";H3.labels[s.key].textContent=DEL[s.key].n+": reist ab"}return}
+    if(s.key&&s.key===S.del){col=0xff6a2b;em=0xff5a1a;up=true}
+    else if(s.key&&reac){const x=reac[s.key];col=x>0?0x2ecc71:x<0?0xff4d4d:0xf2c14e;em=col}
+    else if(up){col=0x3d8bff;em=0x2a6cff}
+    s.lm.color.setHex(col);s.lm.emissive.setHex(em);s.lm.emissiveIntensity=em?1:0;s.up=up;
+    if(s.key){const L=H3.labels[s.key],x=reac&&s.key!==S.del?reac[s.key]:null;
+      L.className="lab"+(s.key===S.del?" me":x>0?" p":x<0?" n":"");
+      L.textContent=DEL[s.key].n+(s.key===S.del?" (du)":x===null?"":": „"+PH[s.key][x>0?0:x<0?2:1]+"“");}
+    if(s.key&&S.view==="class"&&H3.ovr&&H3.ovr[s.key]){const o=H3.ovr[s.key];s.lm.color.setHex(o.c);s.lm.emissive.setHex(o.c);s.lm.emissiveIntensity=1;H3.labels[s.key].className="lab"+(o.cls||"");H3.labels[s.key].textContent=o.t}
+  });
+}
+
+// Geräusche, synthetisch erzeugt
+const SND={ctx:null,on:false,mur:null};
+function au(){if(!SND.on)return null;try{SND.ctx=SND.ctx||new(window.AudioContext||window.webkitAudioContext)();if(SND.ctx.state==="suspended")SND.ctx.resume();return SND.ctx}catch(e){return null}}
+function nbuf(c,d){const b=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return b}
+function burst(c,t,d,f,v){const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=nbuf(c,d);bp.type="bandpass";bp.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bp).connect(g).connect(c.destination);s.start(t)}
+function sGavel(){const c=au();if(!c)return;[0,.2].forEach(t=>{const o=c.createOscillator(),g=c.createGain(),T=c.currentTime+t;o.frequency.setValueAtTime(190,T);o.frequency.exponentialRampToValueAtTime(55,T+.15);g.gain.setValueAtTime(.45,T);g.gain.exponentialRampToValueAtTime(.001,T+.22);o.connect(g).connect(c.destination);o.start(T);o.stop(T+.25)})}
+function sTick(){const c=au();if(c)burst(c,c.currentTime,.03,3000,.25)}
+function sApplause(d){const c=au();if(!c)return;for(let i=0;i<d*45;i++)burst(c,c.currentTime+Math.random()*d,.04,1200+Math.random()*1500,.08+Math.random()*.1)}
+function sCard(){const c=au();if(c)burst(c,c.currentTime,.25,800,.2)}
+function murmur(on){const c=on?au():SND.ctx;if(!c)return;if(on&&!SND.mur){const s=c.createBufferSource(),lp=c.createBiquadFilter(),g=c.createGain();s.buffer=nbuf(c,3);s.loop=true;lp.type="lowpass";lp.frequency.value=380;g.gain.value=.05;s.connect(lp).connect(g).connect(c.destination);s.start();SND.mur={s,g}}
+  if(!on&&SND.mur){try{SND.mur.s.stop()}catch(e){}SND.mur=null}}
+// Countdown
+const TMAX=40;let tleft=TMAX,tint=null;
+function timerTick(){
+  if(!(S.view==="round"&&S.picked===null&&S.timer)||TUT.on){return}
+  tleft--;const b=$("tbar"),n=$("tnum");if(b){b.style.width=(tleft/TMAX*100)+"%";b.classList.toggle("hot",tleft<=10)}if(n)n.textContent=tleft+" s";
+  if(tleft<=5&&tleft>0)sTick();
+  if(tleft<=0){S.k=clamp(S.k-5);S.mo-=2;S.tr=clamp(S.tr-5);tleft=TMAX;flash("Deine Delegation zögert zu lange. Die anderen werden ungeduldig: Konsens −5, Vertrauen −5, 2 Monate verloren.");hud();if(S.mo<=0)finish();}
+}
+function flash(t){const f=$("flash");if(!f)return;f.textContent=t;f.hidden=false}
+function unlock(id){if(id&&!S.cards.includes(id)){S.cards.push(id);return true}return false}
+const sign=v=>v>1?0:v>0?0:v<-1?2:v<0?2:1;
+function hud(){
+  document.body.classList.toggle("cls",S.view==="class");
+  $("kv").textContent=S.k;$("kb").style.width=S.k+"%";
+  $("zv").textContent=S.z;$("zb").style.width=S.z+"%";
+  $("tv").textContent=S.tr;$("trb").style.width=S.tr+"%";
+  $("zl").textContent=S.del?"Ziele: "+DEL[S.del].n:"Ziele deiner Delegation";
+  $("cnt").textContent=agree()+" / 35";
+  $("mo").textContent=Math.max(0,S.mo)+" Monate";$("tok").textContent=S.tok;
+  $("arch").textContent="Archiv ("+S.cards.length+"/"+Object.keys(CARDS).length+")";
+  const v=S.view==="archive"?S.prev:S.view;
+  const idx=v==="class"?(CL.g?(CL.g.phase==="end"?5:CL.g.phase==="lobby"?0:1+CL.g.round):0):({intro:0,round:1+S.r,event:1+S.r,end:5,after:6,quiz:7}[v]??0);
+  $("steps").innerHTML=STEPS.map((t,i)=>`<span class="${i===idx?"on":i<idx?"done":""}">${t}</span>`).join("");
+  seats();
+}
+function best(){try{return JSON.parse(localStorage.getItem("helsinki1975-best")||"[]")}catch(e){return[]}}
+function saveBest(e){try{const b=best();b.push(e);b.sort((x,y)=>y.score-x.score);localStorage.setItem("helsinki1975-best",JSON.stringify(b.slice(0,5)))}catch(err){}}
+function intro(){
+  const b=best();
+  return `<div class="kicker">Genf und Helsinki, 1973 bis 1975</div>
+  <h2>Verhandelt selbst!</h2>
+  <p class="lead">Jetzt seid ihr die Diplomaten. Den Hintergrund kennt ihr aus der Einleitung, nun sitzt ihr selbst in der Finlandia-Halle und verhandelt die drei Körbe der Schlussakte. Es gilt das Konsensprinzip: Beschlossen ist nur, was alle wollen. Ein einziges Nein genügt, und nichts wird beschlossen.</p>
+  <div class="classbox"><b>Klassenmodus</b><span>Vier Teams (USA, UdSSR, BRD, DDR), jedes mit geheimem Ziel. Ein Beamer, Beitritt per Konferenz-Code: Jeder Korb ist nur beschlossen, wenn alle Delegationen dasselbe wählen.</span><div><button class="btn sm" data-clhost>Auf dem Beamer starten</button> <button class="btn sm ghost" data-cljoin>Mit Handy beitreten</button></div></div>
+  ${tutSeen()?"":`<p class="tutnote">Zum ersten Mal hier? Die Anleitung zeigt in einer Minute, wie das Spiel funktioniert. <button class="btn sm" data-tut>Anleitung starten</button></p>`}
+  <h3>Allein spielen: Wähle deine Delegation</h3>
+  <div class="dels">${Object.entries(DEL).map(([k,d])=>`<button class="del" data-del="${k}"><strong>${d.flag}${d.n}</strong><span>${d.lead}</span></button>`).join("")}</div>
+  <h3>So spielst du allein</h3>
+  <div class="facts"><div><b>24 Monate</b><span>Zeit bis zum Gipfel. Ist sie um, scheitert alles.</span></div><div><b>Vertrauen</b><span>brauchst du für Druck und Hinterzimmer-Deals.</span></div><div><b>3 Zugeständnisse</b><span>kannst du für Deals einsetzen.</span></div></div>
+  <div class="toggles"><label><input type="checkbox" id="optT" ${S.timer?"checked":""}> Countdown (${TMAX} Sekunden pro Entscheidung)</label></div>
+  ${b.length?`<h3>Bestenliste auf diesem Gerät</h3><ol class="best">${b.map(e=>`<li><span>${e.title} (${e.del})</span><b>${e.score}</b></li>`).join("")}</ol>`:""}`;
+}
+function actions(){
+  const used=S.act,can={deal:S.tok>0&&S.tr>=20,druck:S.tr>=15,rat:S.mo>3};
+  const A=[["deal","Hinterzimmer-Deal","1 Zugeständnis, 2 Monate: Konsens +10, Ziele −5"],["druck","Druck machen","15 Vertrauen: Ziele +8, Konsens −8"],["rat","Beraten","3 Monate: Vertrauen +12"]];
+  return `<div class="acts"><div class="acts-h">Vor der Abstimmung: eine Aktion pro Runde</div>${A.map(a=>`<button class="act" data-act="${a[0]}" ${used||!can[a[0]]||S.picked!==null?"disabled":""}${used===a[0]?' aria-pressed="true"':""}><b>${a[1]}</b><span>${a[2]}</span></button>`).join("")}</div>`;
+}
+function round(){
+  const r=R[S.r],d=DEL[S.del];
+  let h=`<div class="kicker">${r.k}, Runde ${S.r+1} von 4, ${d.n}</div><h2>${r.t}</h2><p class="lead">${r.q}</p>`;
+  if(S.picked===null){
+    h+=`<p class="secret"><b>Geheimes Ziel:</b> ${SECRET[S.del][0]}. Es wird am Ende aufgedeckt.</p>`;
+    h+=actions();
+    if(S.timer)h+=`<div class="timer"><i id="tbar" style="width:${tleft/TMAX*100}%"></i></div><div class="tnum" id="tnum">${tleft} s</div>`;
+    h+=`<p class="flash" id="flash" hidden></p>`;
+  }
+  h+=`<div class="opts">`+r.o.map((o,i)=>`<button class="opt${S.picked===i?" pick":""}" data-o="${i}" ${S.picked!==null?"disabled":""}><b>${"ABC"[i]}</b><span>${o.t}</span></button>`).join("")+"</div>";
+  if(S.picked!==null){
+    const o=r.o[S.picked],my=o.s[S.del],hd=HEAD[S.r][S.picked];
+    h+=`<div class="result"><p><b>${my>0?"Gut für deine Delegation.":my<0?"Schlecht für deine Delegation.":"Neutral für deine Delegation."}</b> ${o.f}</p>
+    <div class="reac">${Object.keys(DEL).filter(x=>x!==S.del).map(x=>{const v=o.s[x];return `<span class="${v>0?"p":v<0?"n":""}">${DEL[x].n}: „${PH[x][sign(v)]}“</span>`}).join("")}</div>
+    <div class="hist">${o.h?"<strong>So geschah es wirklich.</strong> ":"<strong>In Wirklichkeit lief es anders.</strong> "}${r.real}</div></div>
+    <div class="news"><div><small>Zeitung im Westen</small><b>${hd[0]}</b></div><div><small>Zeitung im Osten</small><b>${hd[1]}</b></div></div>
+    <blockquote class="quote">${r.quote[0]}<cite>${r.quote[1]}</cite></blockquote>
+    <p class="note">Neue Infokarte im Archiv: ${CARDS["k"+S.r][0]}</p>
+    <button class="btn" data-next>${S.mo<=0?"Zur Bilanz":S.r<3?"Weiter":"Zur Unterzeichnung"}</button>`;
+  }
+  return h;
+}
+function event(){
+  const e=EV[S.r][S.ev];
+  return `<div class="kicker">Ereigniskarte, ${e.y}</div><div class="evcard"><h2>${e.t}</h2><p>${e.d}</p>
+  <div class="reac">${e.k?`<span class="${e.k>0?"p":"n"}">Konsens ${e.k>0?"+":""}${e.k}</span>`:""}${e.tr?`<span class="${e.tr>0?"p":"n"}">Vertrauen ${e.tr>0?"+":""}${e.tr}</span>`:""}${e.mo?`<span class="n">${e.mo} Monat${e.mo<-1?"e":""}</span>`:""}${S.del&&e.z[S.del]?`<span class="${e.z[S.del]>0?"p":"n"}">Ziele ${e.z[S.del]>0?"+":""}${e.z[S.del]}</span>`:""}</div>
+  <p class="note">Historisches Ereignis. Die Auswirkungen im Spiel sind vereinfacht.</p></div>
+  <button class="btn" data-evnext>Weiter zu ${R[S.r+1].k}</button>`;
+}
+function finish(){
+  if(S.ending)return;
+  const fail=S.mo<=0||S.k<65;
+  S.ending=fail?"fail":(S.k>=85&&S.z>=60?"triumph":"minimal");
+  const sec=SECRET[S.del][1]();
+  S.score=Math.round(S.z+S.k+S.tr/2+S.hist*10+(sec?25:0)+Math.max(0,S.mo)*2-(fail?80:0));
+  S.secret=sec;S.view="end";H3.mode="hall";camBtns();murmur(false);
+  if(!fail){sApplause(5);unlock("k3")}
+  const st=S.score>=230?3:S.score>=180?2:S.score>=120?1:0;S.stars=st;
+  S.title=["Diplomatischer Fehlstart","Junior-Attaché","Erfahrener Verhandler","Meisterdiplomat"][st];
+  saveBest({del:DEL[S.del].n,score:S.score,title:S.title});
+  render();
+}
+function end(){
+  const d=DEL[S.del],sec=SECRET[S.del];
+  const T={fail:"Die Konferenz ist gescheitert",minimal:"Unterschrieben, aber nur knapp",triumph:"Ein historischer Erfolg"}[S.ending];
+  const why=S.ending==="fail"?(S.mo<=0?"Die Zeit ist abgelaufen. Die Delegationen reisen ab, ohne zu unterschreiben.":"Zu viele Staaten sind nicht einverstanden. Ohne Konsens gibt es keine Schlussakte.")+" In Wirklichkeit unterschrieben am 1. August 1975 alle 35 Staaten.":S.ending==="minimal"?"Am 1. August 1975 wird die Schlussakte im Saal weitergereicht und unterschrieben. Viele sind unzufrieden, aber alle machen mit.":"Am 1. August 1975 wird die Schlussakte im Saal von Tisch zu Tisch gereicht. Alle 35 Staaten unterschreiben, der Saal applaudiert.";
+  const epi={USA:"Ford wurde zu Hause kritisiert, der Westen habe Osteuropa der Sowjetunion überlassen. Doch Korb III gab den USA später ein Argument, Menschenrechtsverletzungen im Ostblock offen anzuprangern.",
+   UdSSR:"Breschnew feierte die Anerkennung der Grenzen als großen Sieg. Schon 1976 gründete sich jedoch die Moskauer Helsinki-Gruppe, die Verstöße gegen die Schlussakte dokumentierte.",
+   BRD:"Die BRD hielt mit der friedlichen Grenzänderung die deutsche Frage offen. Helmut Schmidt und Erich Honecker saßen wegen der alphabetischen Ordnung nebeneinander.",
+   DDR:"Die SED druckte die Schlussakte vollständig im „Neuen Deutschland“, als Beweis der Anerkennung. Danach beriefen sich viele DDR-Bürger in Ausreiseanträgen auf Korb III."}[S.del];
+  return `<div class="kicker">Bilanz, ${d.n}</div><h2>${T}</h2>
+  <div class="stars" aria-label="${S.stars} von 3 Sternen">${[0,1,2].map(i=>`<i class="${i<S.stars?"on":""}"></i>`).join("")}<span>${S.title}, ${S.score} Punkte</span></div>
+  <p class="lead">${why}</p>
+  <div class="facts"><div><b>${agree()} / 35</b><span>Staaten stimmen zu</span></div><div><b>${S.z}</b><span>Punkte für deine Ziele</span></div><div><b>${S.hist} / 4</b><span>Entscheidungen wie in der Geschichte</span></div><div><b>${Math.max(0,S.mo)}</b><span>Monate übrig</span></div></div>
+  <p class="secret ${S.secret?"ok":"no"}"><b>Geheimes Ziel ${S.secret?"erreicht":"verfehlt"}:</b> ${sec[0]}</p>
+  <p>${epi}</p>
+  <button class="btn" data-after>Nachspiel: Was aus Helsinki wurde</button> <button class="btn ghost" data-restart>Neu spielen</button>`;
+}
+function after(){
+  return `<div class="kicker">Nachspiel, 1975 bis 1995</div><h2>Wie die Schlussakte den Osten veränderte</h2>
+  <p class="lead">Die Regierungen im Osten wollten vor allem die Grenzen. Doch die Menschen nahmen die Zusagen aus Korb III beim Wort. Öffne die Karten der Reihe nach.</p>
+  <div class="tlcards">${AFTER.map(([y,id],i)=>{const open=S.after.includes(id),lock=i>0&&!S.after.includes(AFTER[i-1][1]);return `<button class="tlc${open?" open":""}" data-aft="${id}" ${lock?"disabled":""}><small>${y}</small><b>${CARDS[id][0]}</b>${open?`<span>${CARDS[id][1]}</span>`:`<span>${lock?"Noch gesperrt":"Antippen zum Aufdecken"}</span>`}</button>`}).join("")}</div>
+  ${S.after.length===AFTER.length?`<blockquote class="quote">„Die Geschichte wird diese Konferenz nicht nach dem beurteilen, was wir heute sagen, sondern nach dem, was wir morgen tun.“<cite>Gerald Ford, Helsinki, 1. August 1975 (übersetzt)</cite></blockquote><button class="btn" data-quiz>Abschlussquiz starten</button>`:""}`;
+}
+function leitfrage(){return `<div class="leit"><div class="kicker">Zurück zur Leitfrage</div><h2>Hat ein Stück Papier den Kalten Krieg beendet?</h2>
+  <p>Stimmt noch einmal per Handzeichen ab, wie am Anfang. Hat sich eure Meinung geändert? Kreuzt auf dem Handout an und schreibt eine Begründung dazu.</p>
+  <div class="abc"><span><b>A</b> Ja. Die Schlussakte war entscheidend für das Ende des Kalten Krieges.</span><span><b>B</b> Nein. Ein Stück Papier kann keinen Konflikt beenden.</span><span><b>C</b> Teilweise. Die Schlussakte hat etwas dazu beigetragen, aber nicht allein.</span></div>
+  <div class="pc"><div><b>Dafür spricht</b><span>Bürgerrechtler wie die Charta 77 beriefen sich auf Korb III. Die Folgetreffen hielten den Druck auf die Regierungen im Osten aufrecht.</span></div><div><b>Dagegen spricht</b><span>Die Schlussakte war kein bindender Vertrag. Den Umbruch 1989 lösten vor allem Wirtschaftskrise, Gorbatschows Reformen und die Menschen auf den Straßen aus.</span></div></div></div>`}
+function quiz(){
+  if(S.qi>=Q.length){return `<div class="kicker">Quiz beendet</div><h2>${S.qs} von ${Q.length} richtig</h2><p class="lead">${S.qs>=6?"Ausgezeichnet, du kennst dich mit Helsinki aus.":S.qs>=4?"Gut gemacht. Ein paar Details lohnen sich noch.":"Spiel noch eine Runde mit einer anderen Delegation."}</p>${leitfrage()}<button class="btn" data-restart>Neu spielen</button> <button class="btn ghost" data-archive>Archiv ansehen</button>`}
+  const q=Q[S.qi];
+  return `<div class="qprog">Frage ${S.qi+1} von ${Q.length}, ${S.qs} richtig</div><h2>${q.q}</h2><div class="opts">${q.a.map((a,i)=>`<button class="opt${S.qa===null?"":i===q.c?" ok":i===S.qa?" no":""}" data-a="${i}" ${S.qa!==null?"disabled":""}><b>${"ABC"[i]}</b><span>${a}</span></button>`).join("")}</div>
+  ${S.qa!==null?`<div class="result"><p><b>${S.qa===q.c?"Richtig.":"Leider falsch."}</b> ${q.e}</p></div><button class="btn" data-qn>${S.qi<Q.length-1?"Nächste Frage":"Ergebnis"}</button>`:""}`;
+}
+function archive(){
+  const ids=Object.keys(CARDS);
+  return `<div class="kicker">Archiv</div><h2>Infokarten (${S.cards.length} von ${ids.length})</h2><p class="lead">Karten schaltest du durch Runden, Ereignisse und das Nachspiel frei.</p>
+  <h3>Wichtige Begriffe</h3><div class="arch">${BEGRIFFE.map(([t,d])=>`<div class="ac"><b>${t}</b><span>${d}</span></div>`).join("")}</div><h3>Infokarten</h3><div class="arch">${ids.map(id=>S.cards.includes(id)?`<div class="ac"><b>${CARDS[id][0]}</b><span>${CARDS[id][1]}</span></div>`:`<div class="ac lock"><b>Gesperrt</b><span>Spiel weiter, um diese Karte zu finden.</span></div>`).join("")}</div>
+  <button class="btn" data-back>Zurück zum Spiel</button>`;
+}
+function render(){
+  const v=S.view;
+  $("stage").innerHTML=v==="intro"?intro():v==="round"?round():v==="event"?event():v==="end"?end():v==="after"?after():v==="archive"?archive():v==="class"?clView():quiz();
+  hud();if(typeof tutAuto==="function")tutAuto();
+}
+function go(v){S.view=v;render();const t=$("stage").getBoundingClientRect().top;if(t<0||innerWidth<820)$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
+$("stage").addEventListener("change",e=>{if(e.target.id==="optT")S.timer=e.target.checked;});
+$("stage").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;const D=b.dataset;
+  if(D.tut!==undefined){tutStart(T_INTRO,false);return}
+  if(D.del){S.del=D.del;unlock("tisch");unlock("tausch");S.view="round";S.r=0;S.picked=null;S.act=null;tleft=TMAX;H3.mode="me";camBtns();murmur(true);sGavel();go("round");return}
+  if(D.act&&!S.act){S.act=D.act;
+    if(D.act==="deal"){S.tok--;S.mo-=2;S.k=clamp(S.k+10);S.z=clamp(S.z-5)}
+    if(D.act==="druck"){S.tr=clamp(S.tr-15);S.z=clamp(S.z+8);S.k=clamp(S.k-8)}
+    if(D.act==="rat"){S.mo-=3;S.tr=clamp(S.tr+12)}
+    render();if(S.mo<=0)finish();return}
+  if(D.o!==undefined&&S.picked===null){const i=+D.o,o=R[S.r].o[i];S.picked=i;S.z=clamp(S.z+o.s[S.del]*6);S.k=clamp(S.k+o.k*6+(o.h?2:0));S.tr=clamp(S.tr+o.k*3);S.mo-=4;if(o.h)S.hist++;S.choices[S.r]=i;unlock("k"+S.r);sGavel();if(o.k>0)setTimeout(()=>sApplause(1.5),300);render();return}
+  if(D.next!==undefined){if(S.mo<=0||S.r>=3){finish();return}
+    const pool=EV[S.r],left=pool.map((x,i)=>i);S.ev=left[Math.floor(Math.random()*left.length)];const ev=pool[S.ev];
+    S.k=clamp(S.k+ev.k);S.tr=clamp(S.tr+ev.tr);S.mo+=ev.mo;if(S.del&&ev.z[S.del])S.z=clamp(S.z+ev.z[S.del]);unlock(ev.id);S.evs.push(ev.id);sCard();H3.mode="hall";camBtns();go("event");return}
+  if(D.evnext!==undefined){if(S.mo<=0||S.k<20){finish();return}S.r++;S.picked=null;S.act=null;tleft=TMAX;H3.mode="me";camBtns();go("round");return}
+  if(D.after!==undefined){go("after");return}
+  if(D.aft){if(!S.after.includes(D.aft)){S.after.push(D.aft);unlock(D.aft);sCard()}render();return}
+  if(D.quiz!==undefined){S.qi=0;S.qa=null;S.qs=0;go("quiz");return}
+  if(D.a!==undefined&&S.qa===null){S.qa=+D.a;if(S.qa===Q[S.qi].c)S.qs++;render();return}
+  if(D.qn!==undefined){S.qi++;S.qa=null;render();return}
+  if(D.archive!==undefined){S.prev=S.view;go("archive");return}
+  if(D.back!==undefined){go(S.prev||"intro");return}
+  if(D.restart!==undefined){const keep={timer:S.timer,cards:S.cards};S=Object.assign(S0(),keep);murmur(false);H3.mode="hall";camBtns();go("intro");return}
+});
+$("arch").addEventListener("click",()=>{if(S.view!=="archive"){S.prev=S.view;go("archive")}});
+document.querySelector(".vbtn").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  H3.mode=b.dataset.cam==='me'&&S.del?'me':'hall';camBtns()});
+
+
+// ---------- Klassenmodus ----------
+const TEAMS=["USA","UdSSR","BRD","DDR"];
+const CL={role:null,code:null,team:null,g:null,votes:{},teams:{},db:null,unsub:[],my:{},err:null,busy:false};
+let DBP=null;
+function getDb(){if(!DBP){const p=window.claude&&window.claude.use?window.claude.use("db").catch(()=>null):Promise.resolve(null);DBP=Promise.race([p,new Promise(r=>setTimeout(()=>r(null),10000))])}return DBP}
+const G0=()=>({round:0,phase:"lobby",att:1,ev:null,adopted:[],k:50,last:null,result:null,ending:null});
+const vkey=(t,g)=>(g||CL.g).round+"_"+(g||CL.g).att+"_"+t;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function clSecret(t,g){const a=g.adopted;return t==="USA"||t==="BRD"?a[2]===0||a[2]===1:t==="UdSSR"?a[0]===0||a[0]===1:a.length===4&&a.every(x=>x>=0)}
+function clScore(t,g){let p=0;g.adopted.forEach((a,i)=>{if(a>=0)p+=R[i].o[a].s[t]*10});return p+(g.phase==="end"&&clSecret(t,g)?20:0)}
+async function pushG(){clRender();if(CL.db){try{await CL.db.doc("games/"+CL.code).set(CL.g)}catch(e){CL.err="Speichern fehlgeschlagen. Das Spiel läuft auf dem Beamer weiter, tragt die Stimmen hier ein.";clRender()}}}
+function clStop(){CL.unsub.forEach(f=>{try{f()}catch(e){}});CL.unsub=[]}
+async function clHost(){
+  clStop();Object.assign(CL,{role:"host",code:Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*24)]).join(""),g:G0(),votes:{},teams:{},my:{},err:null,busy:true});
+  S=Object.assign(S0(),{timer:S.timer,cards:S.cards,view:"class"});H3.mode="hall";camBtns();murmur(true);clRender();
+  CL.db=await getDb();
+  if(CL.db){try{await CL.db.doc("games/"+CL.code).set(CL.g);
+    CL.unsub.push(CL.db.collection("games/"+CL.code+"/votes").onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data();if(x&&TEAMS.includes(x.team)&&[0,1,2].includes(x.opt))CL.votes[d.id]=x.opt});clCheck();clRender()},()=>{}));
+    CL.unsub.push(CL.db.collection("games/"+CL.code+"/teams").onSnapshot(sn=>{sn.docs.forEach(d=>{if(TEAMS.includes(d.id))CL.teams[d.id]=true});clRender()},()=>{}));
+  }catch(e){CL.db=null}}
+  if(!CL.db)CL.err="Die Live-Verbindung für Handys ist hier nicht verfügbar. Ihr könnt trotzdem spielen: Die Teams stimmen per Handzeichen ab, und du trägst die Stimmen hier ein.";
+  CL.busy=false;clRender();
+}
+async function hostVote(t,o){CL.votes[vkey(t)]=o;if(CL.db){try{await CL.db.doc("games/"+CL.code+"/votes/"+vkey(t)).set({team:t,opt:o,round:CL.g.round,att:CL.g.att})}catch(e){}}clCheck();clRender()}
+function clCheck(){if(CL.role!=="host"||CL.g.phase!=="vote")return;if(TEAMS.every(t=>CL.votes[vkey(t)]!==undefined))clReveal()}
+function clReveal(){const g=CL.g,vs=TEAMS.map(t=>CL.votes[vkey(t)]);g.last={};TEAMS.forEach((t,i)=>g.last[t]=vs[i]);
+  const same=vs.every(x=>x===vs[0]);
+  if(same){g.adopted[g.round]=vs[0];g.k=clamp(g.k+R[g.round].o[vs[0]].k*6+8);g.result="ok";sGavel();setTimeout(()=>sApplause(2),300)}
+  else if(g.att===1){g.result="retry";g.k=clamp(g.k-5)}
+  else{g.adopted[g.round]=-1;g.k=clamp(g.k-12);g.result="fail"}
+  g.phase="reveal";pushG()}
+function clNext(){const g=CL.g;
+  if(g.result==="retry"){g.att=2;g.phase="vote";g.last=null;g.result=null;pushG();return}
+  if(g.round<3){const i=Math.floor(Math.random()*EV[g.round].length);g.ev=i;g.k=clamp(g.k+EV[g.round][i].k);g.phase="event";sCard();pushG();return}
+  g.phase="end";g.ending=g.adopted.length===4&&g.adopted.every(x=>x>=0)?(g.k>=85?"triumph":"minimal"):"fail";if(g.ending!=="fail")sApplause(5);murmur(false);pushG()}
+function clAfterEvent(){const g=CL.g;g.round++;g.att=1;g.phase="vote";g.last=null;g.result=null;g.ev=null;pushG()}
+async function clJoin(code,team){
+  CL.err=null;CL.busy=true;clRender();
+  CL.db=await getDb();
+  if(!CL.db){CL.busy=false;CL.err="Keine Live-Verbindung. Du musst bei Claude angemeldet sein und Zugriff auf diese Seite haben.";clRender();return}
+  try{const snap=await CL.db.doc("games/"+code).get();if(!snap.exists){CL.busy=false;CL.err="Diesen Code gibt es nicht. Prüft die Anzeige auf dem Beamer.";clRender();return}
+    await CL.db.doc("games/"+code+"/teams/"+team).set({team,at:Date.now()});
+    clStop();Object.assign(CL,{role:"team",code,team,g:snap.data(),my:{},busy:false});
+    S=Object.assign(S0(),{timer:S.timer,cards:S.cards,view:"class",del:team});H3.mode="me";camBtns();
+    CL.unsub.push(CL.db.doc("games/"+code).onSnapshot(s=>{if(s.exists){const prev=CL.g&&CL.g.phase;CL.g=s.data();if(prev!==CL.g.phase&&CL.g.phase==="reveal"&&CL.g.result==="ok")sGavel();clRender()}},()=>{}));
+  }catch(e){CL.busy=false;CL.err=e&&e.code==="not_granted"?"Du hast nur Leserechte. Die Lehrkraft muss dir Zugriff zum Mitmachen geben.":"Beitreten hat nicht geklappt. Versuche es noch einmal.";}
+  clRender();
+}
+async function teamVote(o){const k=vkey(CL.team);CL.my[k]=o;clRender();try{await CL.db.doc("games/"+CL.code+"/votes/"+k).set({team:CL.team,opt:o,round:CL.g.round,att:CL.g.att})}catch(e){CL.err=e&&e.code==="not_granted"?"Du darfst hier nur zusehen. Die Lehrkraft muss dir Zugriff zum Mitmachen geben.":"Die Stimme wurde nicht gespeichert. Tippe noch einmal.";delete CL.my[k];clRender()}}
+function clRender(){
+  if(S.view!=="class")return;
+  const g=CL.g;S.k=g?g.k:50;S.ending=g&&g.phase==="end"?g.ending:null;
+  H3.ovr={};
+  if(g){TEAMS.forEach(t=>{
+    if(g.phase==="lobby")H3.ovr[t]=CL.role==="host"?(CL.teams[t]?{t:DEL[t].n+": bereit",c:0x3d8bff}:{t:DEL[t].n+": fehlt noch",c:0x55606e}):null;
+    else if(g.phase==="vote"){const v=CL.role==="host"?CL.votes[vkey(t)]!==undefined:null;H3.ovr[t]=v===null?null:v?{t:DEL[t].n+": hat abgestimmt",c:0x3d8bff}:{t:DEL[t].n+": überlegt …",c:0xf2c14e}}
+    else if(g.phase==="reveal"&&g.last){const o=g.last[t],ok=g.result==="ok";H3.ovr[t]={t:DEL[t].n+": "+"ABC"[o],c:ok?0x2ecc71:0xff4d4d,cls:ok?" p":" n"}}
+    if(H3.ovr[t]===null)delete H3.ovr[t];});}
+  render();
+}
+function clView(){
+  const g=CL.g,host=CL.role==="host";
+  const err=CL.err?`<p class="flash">${esc(CL.err)}</p>`:"";
+  if(!CL.role){
+    return `<div class="kicker">Klassenmodus</div><h2>Mit dem Handy beitreten</h2><p class="lead">Gib den Code vom Beamer ein und wähle eure Delegation.</p>${err}
+    <label class="fl" for="jc">Code</label><input id="jc" class="inp" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="z. B. KPRT" value="${esc(CL.code||"")}">
+    <div class="fl">Delegation</div><div class="dels">${TEAMS.map(t=>`<button class="del${CL.team===t?" sel":""}" data-jteam="${t}"><strong>${DEL[t].flag}${DEL[t].n}</strong></button>`).join("")}</div>
+    <button class="btn" data-jgo ${CL.busy?"disabled":""}>${CL.busy?"Verbinde …":"Beitreten"}</button> <button class="btn ghost" data-restart>Zurück</button>`}
+  if(!g||CL.busy&&host)return `<div class="kicker">Klassenmodus</div><h2>Verbinde …</h2>`;
+  const r=R[Math.min(g.round,3)];
+  if(host){
+    if(g.phase==="lobby")return `<div class="kicker">Klassenmodus, Beamer</div><h2>Konferenz-Code</h2><div class="code">${CL.code}</div>${err}
+      <p class="lead">${CL.db?"Teams: Öffnet diese Seite auf dem Handy, tippt auf „Mit Handy beitreten“ und gebt den Code ein.":"Teilt die Klasse in vier Delegationen ein."} Ein Korb ist nur beschlossen, wenn <b>alle vier Delegationen</b> dieselbe Option wählen.</p>
+      <div class="chips">${TEAMS.map(t=>`<span>${DEL[t].n}: <b>${CL.teams[t]?"beigetreten":"ohne Handy"}</b></span>`).join("")}</div>
+      <button class="btn" data-cstart>Konferenz eröffnen</button> <button class="btn ghost" data-restart>Beenden</button>`;
+    if(g.phase==="vote")return `<div class="kicker">${r.k}, Abstimmung${g.att===2?" (zweiter Versuch)":""}</div><h2>${r.t}</h2><p class="lead">${r.q}</p>
+      <div class="opts">${r.o.map((o,i)=>`<div class="opt ro"><b>${"ABC"[i]}</b><span>${o.t}</span></div>`).join("")}</div>${err}
+      <h3>Stimmen der Delegationen</h3><div class="tv">${TEAMS.map(t=>{const v=CL.votes[vkey(t)];return `<div class="tvr"><span>${DEL[t].flag} ${DEL[t].n}</span><em>${v!==undefined?"hat abgestimmt":"wartet"}</em><span class="mini">${[0,1,2].map(i=>`<button data-hv="${t}:${i}" aria-label="${DEL[t].n} wählt ${"ABC"[i]}"${v===i?' aria-pressed="true"':""}>${"ABC"[i]}</button>`).join("")}</span></div>`}).join("")}</div>
+      <p class="note">Handy-Stimmen bleiben geheim, bis alle abgestimmt haben. Ohne Handy tippst du die Wahl eines Teams hier ein.</p>`;
+    if(g.phase==="reveal")return revealHtml(g,true);
+    if(g.phase==="event"){const e=EV[g.round][g.ev];return `<div class="kicker">Ereigniskarte, ${e.y}</div><div class="evcard"><h2>${e.t}</h2><p>${e.d}</p><div class="reac">${e.k?`<span class="${e.k>0?"p":"n"}">Konsens ${e.k>0?"+":""}${e.k}</span>`:""}</div></div><button class="btn" data-cev>Weiter zu ${R[g.round+1].k}</button>`}
+    if(g.phase==="end")return endHtml(g);
+  }
+  // Team-Handy
+  const d=DEL[CL.team];
+  const head=`<div class="kicker">Klassenmodus, Code ${esc(CL.code)}, ${d.n}</div>`;
+  if(g.phase==="lobby")return head+`<h2>Ihr seid die Delegation ${d.n}</h2><p class="lead">${d.goal}</p><p class="secret"><b>Geheimes Ziel:</b> ${SECRET[CL.team][0]}</p><p class="note">Wartet, bis die Konferenz auf dem Beamer eröffnet wird.</p>`;
+  if(g.phase==="vote"){const mine=CL.my[vkey(CL.team)];return head+`<h2>${r.t}</h2><p class="lead">${r.q}</p>${err}<div class="opts">${r.o.map((o,i)=>`<button class="opt${mine===i?" pick":""}" data-tv="${i}"><b>${"ABC"[i]}</b><span>${o.t}</span></button>`).join("")}</div>
+    <p class="note">${mine!==undefined?`Eure Stimme: <b>${"ABC"[mine]}</b>. Ihr könnt sie ändern, bis alle abgestimmt haben.`:"Beratet euch und stimmt ab. Nur wenn alle dasselbe wählen, ist der Korb beschlossen."}</p>`}
+  if(g.phase==="reveal")return head+revealHtml(g,false);
+  if(g.phase==="event"){const e=EV[g.round][g.ev];return head+`<div class="evcard"><h2>${e.t}</h2><p>${e.d}</p></div><p class="note">Gleich geht es weiter.</p>`}
+  if(g.phase==="end")return head+endHtml(g);
+  return head;
+}
+function revealHtml(g,host){
+  const r=R[g.round],ok=g.result==="ok",o=ok?r.o[g.adopted[g.round]]:null;
+  const T=ok?`Konsens! ${r.k} ist beschlossen`:g.result==="retry"?"Kein Konsens: Verhandelt nach":`${r.k} ist gescheitert`;
+  let h=`<div class="kicker">${r.k}, Ergebnis</div><h2>${T}</h2><div class="tv">${TEAMS.map(t=>`<div class="tvr"><span>${DEL[t].flag} ${DEL[t].n}</span><b class="big">${"ABC"[g.last[t]]}</b></div>`).join("")}</div>`;
+  if(ok){h+=`<div class="result"><p>${o.f}</p><div class="hist">${o.h?"<strong>So geschah es wirklich.</strong> ":"<strong>In Wirklichkeit lief es anders.</strong> "}${r.real}</div></div><div class="news"><div><small>Zeitung im Westen</small><b>${HEAD[g.round][g.adopted[g.round]][0]}</b></div><div><small>Zeitung im Osten</small><b>${HEAD[g.round][g.adopted[g.round]][1]}</b></div></div>`}
+  else if(g.result==="retry")h+=`<p class="lead">Die Delegationen sind uneins. Sprecht euch ab: Wer gibt nach, wer bekommt dafür etwas? Danach folgt der zweite und letzte Versuch.</p>`;
+  else h+=`<p class="lead">Auch im zweiten Versuch gab es keinen Konsens. Ohne diesen Korb fehlt der Schlussakte ein Teil. In Wirklichkeit einigten sich alle 35 Staaten.</p><div class="hist">${r.real}</div>`;
+  if(host)h+=`<button class="btn" data-cnext>${g.result==="retry"?"Zweite Abstimmung":g.round<3?"Weiter":"Zur Unterzeichnung"}</button>`;
+  else h+=`<p class="note">Die Lehrkraft geht gleich weiter.</p>`;
+  return h;
+}
+function endHtml(g){
+  const rank=TEAMS.map(t=>[t,clScore(t,g),clSecret(t,g)]).sort((a,b)=>b[1]-a[1]);
+  const T={fail:"Die Konferenz ist gescheitert",minimal:"Die Schlussakte ist unterschrieben",triumph:"Ein historischer Erfolg"}[g.ending];
+  return `<h2>${T}</h2><p class="lead">${g.ending==="fail"?"Mindestens ein Korb fand keinen Konsens. In Wirklichkeit unterschrieben am 1. August 1975 alle 35 Staaten.":"Am 1. August 1975 wird die Schlussakte im Saal von Tisch zu Tisch gereicht und unterschrieben."}</p>
+  <h3>Wertung der Delegationen</h3><div class="tv">${rank.map(([t,p,s],i)=>`<div class="tvr${CL.team===t?" me":""}"><span>${i+1}. ${DEL[t].flag} ${DEL[t].n}</span><em>Geheimes Ziel: ${SECRET[t][0]} ${s?"(erreicht)":"(verfehlt)"}</em><b class="big">${p}</b></div>`).join("")}</div>
+  ${CL.role==="host"?`<button class="btn" data-after>Nachspiel: Was aus Helsinki wurde</button> `:""}<button class="btn ghost" data-restart>${CL.role==="host"?"Neues Spiel":"Verlassen"}</button>`;
+}
+let jteam=null;
+$("stage").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const D=b.dataset;
+  if(D.clhost!==undefined){clHost();return}
+  if(D.cljoin!==undefined){clStop();Object.assign(CL,{role:null,code:"",team:null,g:null,err:null,busy:false});S.view="class";clRender();return}
+  if(D.jteam){CL.team=D.jteam;CL.code=($("jc")||{}).value||"";clRender();return}
+  if(D.jgo!==undefined){const c=(($("jc")||{}).value||"").trim().toUpperCase();CL.code=c;if(!/^[A-Z]{4}$/.test(c)){CL.err="Der Code hat vier Buchstaben.";clRender();return}if(!CL.team){CL.err="Wählt zuerst eure Delegation.";clRender();return}clJoin(c,CL.team);return}
+  if(D.cstart!==undefined){CL.g.phase="vote";sGavel();pushG();return}
+  if(D.hv){const[t,i]=D.hv.split(":");hostVote(t,+i);return}
+  if(D.cnext!==undefined){clNext();return}
+  if(D.cev!==undefined){clAfterEvent();return}
+  if(D.tv!==undefined&&CL.g&&CL.g.phase==="vote"){teamVote(+D.tv);return}
+  if(D.restart!==undefined&&(CL.role||CL.g)){clStop();Object.assign(CL,{role:null,code:null,team:null,g:null,err:null});H3.ovr=null;}
+});
+
+
+// ---------- Anleitung ----------
+const TUT={on:false,steps:[],i:0,round:false};
+function tutSeen(){try{return localStorage.getItem("helsinki1975-tut")==="1"}catch(e){return false}}
+function tutMark(){try{localStorage.setItem("helsinki1975-tut","1")}catch(e){}}
+const T_INTRO=[
+ {t:"Willkommen in Helsinki",h:`<p>Sommer 1975: 35 Staaten aus Ost und West verhandeln über die Schlussakte. Du führst eine Delegation.</p><p><b>Dein Auftrag:</b> Bring die Schlussakte durch, damit alle unterschreiben, und setze dabei möglichst viel für dein eigenes Land durch.</p>`},
+ {s:"#fig",t:"Der Plenarsaal",h:`<p>Hier sitzen alle 35 Delegationen. Wer zustimmt, hebt eine <b>blaue Karte</b>. Deine Delegation ist <b>kupferrot</b> markiert.</p><p>Mit der Maus oder dem Finger kannst du den Saal drehen. „Mein Platz“ zeigt deinen Tisch.</p>`},
+ {s:".count",t:"Wie viele stimmen zu?",h:`<p>Diese Zahl zeigt, wie viele Staaten gerade einverstanden sind.</p><p>Es gilt das <b>Konsensprinzip</b>: Beschlossen ist nur, was alle wollen. Ein einziges Nein reicht, und nichts wird beschlossen.</p>`},
+ {s:".meters",t:"Drei Werte im Blick",h:`<ul><li><b>Konsens im Saal:</b> Wie zufrieden sind alle zusammen? Ist er zu niedrig, scheitert die Konferenz.</li><li><b>Ziele deiner Delegation:</b> Wie viel holst du für dein Land heraus?</li><li><b>Vertrauen:</b> Das brauchst du, um Druck zu machen oder Deals abzuschließen.</li></ul><p>Der Trick: Wer nur an sich denkt, verliert den Konsens. Wer alles hergibt, verliert seine Ziele.</p>`},
+ {s:".chips",t:"Zeit, Zugeständnisse, Archiv",h:`<ul><li><b>Zeit:</b> 24 Monate bis zum Gipfel. Jede Abstimmung kostet 4 Monate. Ist die Zeit um, scheitert alles.</li><li><b>Zugeständnisse:</b> 3 Stück, die du für Hinterzimmer-Deals einsetzen kannst.</li><li><b>Archiv:</b> Hier sammelst du Infokarten und findest die wichtigen Begriffe.</li></ul>`},
+ {s:".dels",t:"Wähle deine Delegation",h:`<p>Du spielst die USA, die UdSSR, die BRD oder die DDR. Jede Delegation will etwas anderes und hat ein <b>geheimes Ziel</b>, das erst am Ende aufgedeckt wird.</p><p>Klick gleich auf eine Delegation, dann erkläre ich dir die erste Runde.</p>`},
+ {s:".classbox",t:"Oder als ganze Klasse",h:`<p>Im Klassenmodus läuft das Spiel auf dem Beamer. Vier Teams treten mit dem Handy über einen Konferenz-Code bei und stimmen ab. Ein Korb ist nur beschlossen, wenn alle Teams dasselbe wählen.</p>`}];
+const T_ROUND=[
+ {s:".secret",t:"Dein geheimes Ziel",h:`<p>Das solltest du bis zum Ende erreichen. Es bringt Extrapunkte, und niemand sonst kennt es.</p>`},
+ {s:".acts",t:"Erst eine Aktion (freiwillig)",h:`<ul><li><b>Hinterzimmer-Deal:</b> Kostet ein Zugeständnis. Mehr Konsens, aber etwas weniger für dein Land.</li><li><b>Druck machen:</b> Kostet Vertrauen. Mehr für dein Land, aber der Konsens sinkt.</li><li><b>Beraten:</b> Kostet Zeit und bringt Vertrauen.</li></ul><p>Pro Runde geht nur eine Aktion. Du kannst sie auch auslassen.</p>`},
+ {s:".timer",t:"Der Countdown",h:`<p>Für jede Entscheidung hast du ${TMAX} Sekunden. Zögerst du zu lange, werden die anderen ungeduldig und du verlierst Konsens, Vertrauen und Zeit.</p><p>Während der Anleitung ist die Uhr angehalten.</p>`},
+ {s:".opts",t:"Dann abstimmen",h:`<p>Wähle A, B oder C. Danach siehst du, wie die anderen Delegationen reagieren, <b>was 1975 wirklich beschlossen wurde</b> und was die Zeitungen in Ost und West schreiben.</p>`},
+ {t:"So geht es weiter",h:`<ul><li>4 Runden: Korb I, Korb II, Korb III und die Unterzeichnung</li><li>Zwischendurch Ereigniskarten mit echten Ereignissen von 1973 bis 1975</li><li>Am Ende: Bilanz mit deinem geheimen Ziel, Nachspiel bis 1995, Quiz und die Leitfrage</li></ul><p>Viel Erfolg in Helsinki!</p>`}];
+function tutStart(steps,round){
+  const vis=steps.filter(x=>{if(!x.s)return true;const e=document.querySelector(x.s);return e&&e.offsetParent!==null&&e.getClientRects().length});
+  if(!vis.length)return;TUT.view=S.view;TUT.steps=vis;TUT.i=0;TUT.on=true;TUT.ret=document.activeElement;if(!round)TUT.round=true;tutShow();
+}
+function tutEnd(skip){TUT.on=false;$("tutHi").hidden=true;$("tutBox").hidden=true;tutMark();if(skip)TUT.round=false;
+  const n=document.querySelector(".tutnote");if(n)n.remove();if(TUT.ret&&TUT.ret.focus)TUT.ret.focus()}
+function tutShow(){
+  const st=TUT.steps[TUT.i],n=TUT.steps.length,last=TUT.i===n-1,box=$("tutBox");
+  box.innerHTML=`<div class="dots">${TUT.steps.map((x,i)=>`<i class="${i<=TUT.i?"on":""}"></i>`).join("")}</div><small>Schritt ${TUT.i+1} von ${n}</small><h3 id="tutT">${st.t}</h3>${st.h}
+  <div class="tnav">${TUT.i>0?`<button class="btn ghost sm" data-tp>Zurück</button>`:""}<button class="btn sm" data-tn>${last?"Los geht's":"Weiter"}</button>${last?"":`<button class="skip" data-tx>Überspringen</button>`}</div>`;
+  box.hidden=false;$("tutHi").hidden=false;
+  const el=st.s&&document.querySelector(st.s);
+  if(el)el.scrollIntoView({block:innerWidth<820?"start":"center",behavior:"auto"});
+  requestAnimationFrame(tutPos);box.focus({preventScroll:true});
+}
+function tutPos(){
+  if(!TUT.on)return;const st=TUT.steps[TUT.i],hi=$("tutHi"),box=$("tutBox"),el=st.s&&document.querySelector(st.s);
+  const vw=innerWidth,vh=innerHeight,bw=box.offsetWidth,bh=box.offsetHeight,m=12;
+  if(!el){hi.className="full";Object.assign(hi.style,{left:vw/2+"px",top:vh/2+"px",width:"0px",height:"0px"});box.style.left=(vw-bw)/2+"px";box.style.top=Math.max(m,(vh-bh)/2)+"px";return}
+  hi.className="";const r=el.getBoundingClientRect(),p=6;
+  Object.assign(hi.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+2*p+"px",height:r.height+2*p+"px"});
+  let x,y;
+  if(vw>=820&&r.right+m+bw<vw){x=r.right+m+4;y=r.top}
+  else if(vw>=820&&r.left-m-bw>0){x=r.left-m-4-bw;y=r.top}
+  else if(r.bottom+m+bh<vh){x=r.left+(r.width-bw)/2;y=r.bottom+m+4}
+  else if(r.top-m-bh>0){x=r.left+(r.width-bw)/2;y=r.top-m-4-bh}
+  else{x=(vw-bw)/2;y=vh-bh-m}
+  box.style.left=Math.max(m,Math.min(vw-bw-m,x))+"px";box.style.top=Math.max(m,Math.min(vh-bh-m,y))+"px";
+}
+addEventListener("resize",tutPos);addEventListener("scroll",tutPos,{passive:true});
+$("tutBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tn!==undefined){if(TUT.i<TUT.steps.length-1){TUT.i++;tutShow()}else tutEnd(false);return}
+  if(b.dataset.tp!==undefined&&TUT.i>0){TUT.i--;tutShow();return}
+  if(b.dataset.tx!==undefined)tutEnd(true)});
+addEventListener("keydown",e=>{if(!TUT.on)return;if(e.key==="Escape"){tutEnd(true);e.preventDefault()}
+  else if(e.key==="ArrowRight"){$("tutBox").querySelector("[data-tn]").click();e.preventDefault()}
+  else if(e.key==="ArrowLeft"&&TUT.i>0){TUT.i--;tutShow();e.preventDefault()}
+  else if(e.key==="Tab"){const f=[...$("tutBox").querySelectorAll("button")];if(!f.length)return;const a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&a===f.length-1){f[0].focus();e.preventDefault()}}});
+function tutAuto(){if(TUT.on&&S.view!==TUT.view)tutEnd(false);if(S.view==="round"&&S.r===0&&S.picked===null&&TUT.round&&!TUT.on){TUT.round=false;setTimeout(()=>tutStart(T_ROUND,true),450)}}
+$("tutbtn").addEventListener("click",()=>{if(TUT.on)return;if(S.view==="round"&&S.picked===null)tutStart(T_ROUND,true);else tutStart(T_INTRO,false)});
+function start(d){if(d&&d.view)S=Object.assign(S0(),d);try{initHall()}catch(e){$("glmsg").hidden=false}render();tint=setInterval(timerTick,1000);if(!tutSeen()&&S.view==="intro")setTimeout(()=>tutStart(T_INTRO,false),900)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+
+</script>
