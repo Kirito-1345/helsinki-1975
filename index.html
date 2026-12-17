@@ -31,7 +31,7 @@ h1,h2,h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.0
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}
 .fig>canvas:active{cursor:grabbing}
 #labels{position:absolute;inset:0;pointer-events:none}
-.lab{position:absolute;left:0;top:0;max-width:200px;font:700 13px 'Plus Jakarta Sans',sans-serif;padding:3px 8px;border-radius:2px;background:rgba(255,255,255,.94);color:#173A2F;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.lab{position:absolute;left:0;top:0;max-width:min(240px,70%);overflow:hidden;text-overflow:ellipsis;font:700 13px 'Plus Jakarta Sans',sans-serif;padding:3px 8px;border-radius:2px;background:rgba(255,255,255,.94);color:#173A2F;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .lab.me{background:#B8532A;color:#fff}.lab.p{background:#1e8a4c;color:#fff}.lab.n{background:#c0362c;color:#fff}
 .vbtn{position:absolute;top:10px;right:10px;display:flex;gap:6px}
 .vbtn button{font:700 13px 'Plus Jakarta Sans',sans-serif;border:0;border-radius:3px;padding:8px 12px;min-height:36px;background:rgba(255,255,255,.88);color:#173A2F;cursor:pointer}
@@ -403,23 +403,26 @@ function initHall(){
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   // Boden: helles Eichenparkett
   const parq=cTex(256,256,(g,w,h)=>{for(let y=0;y<8;y++)for(let x=-1;x<2;x++){const o=(y%2)*64;g.fillStyle=`hsl(31,${30+((x*7+y*13+9)%7)}%,${47+((x*5+y*11+9)%6)}%)`;g.fillRect(x*128+o,y*32,128,32);g.strokeStyle="rgba(80,55,30,.22)";g.strokeRect(x*128+o,y*32,128,32)}},[14,14]);
-  const floor=add(new THREE.PlaneGeometry(40,40),M(0xffffff,{map:parq,roughness:.55}),0,0,-2);floor.rotation.x=-Math.PI/2;
+  const floor=add(new THREE.PlaneGeometry(40,50),M(0xffffff,{map:parq,roughness:.55}),0,0,1);floor.rotation.x=-Math.PI/2;
   // Wände: weißer Carrara-Marmor, blaue Wandflächen aus finnischer Birke
   const marb=cTex(256,256,(g,w,h)=>{g.fillStyle="#f4f3ef";g.fillRect(0,0,w,h);g.strokeStyle="rgba(120,125,135,.18)";g.lineWidth=1.2;for(let i=0;i<9;i++){g.beginPath();let x=Math.random()*w,y=0;g.moveTo(x,y);while(y<h){x+=(Math.random()-.5)*30;y+=20+Math.random()*25;g.lineTo(x,y)}g.stroke()}},[3,2]);
   const white=M(0xffffff,{map:marb,roughness:.35}),blue=M(0x2c4b78,{roughness:.75});
   const slat=cTex(256,256,(g,w,h)=>{g.fillStyle="#2c4b78";g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle="rgba(10,25,50,.45)";g.fillRect(x,0,3,h);g.fillStyle="rgba(255,255,255,.06)";g.fillRect(x+4,0,2,h)}},[6,1]);
   const slatM=M(0xffffff,{map:slat,roughness:.7});
-  add(new THREE.BoxGeometry(.4,16,34),white,-17,8,-1);
+  add(new THREE.BoxGeometry(.4,16,48),white,-17,8,1);
   add(new THREE.BoxGeometry(.2,6.5,24),slatM,-16.75,4.2,-2);
-  add(new THREE.BoxGeometry(.4,16,34),white,17,8,-1);
-  for(let z=-15;z<=12;z+=.9)add(new THREE.BoxGeometry(.5,10,.25),M(0xfbfaf7,{roughness:.4}),16.6,5,z);
-  add(new THREE.BoxGeometry(34,16,.4),white,0,8,15);
-  add(new THREE.BoxGeometry(34,.5,3),white,0,4.2,13.4);add(new THREE.BoxGeometry(34,1,.25),blue,0,4.9,11.95);
+  add(new THREE.BoxGeometry(.4,16,48),white,17,8,1);
+  for(let z=-13;z<=24;z+=.9)add(new THREE.BoxGeometry(.5,10,.25),M(0xfbfaf7,{roughness:.4}),16.6,5,z);
+  add(new THREE.BoxGeometry(34,16,.4),white,0,8,24.5);
+  add(new THREE.BoxGeometry(34,.5,3),white,0,4.2,23);add(new THREE.BoxGeometry(34,1,.25),blue,0,4.9,21.45);
   // Bühne aus Podesten, Rückwand aus blauen Birkenlamellen, Präsidium
   for(let i=-3;i<=3;i++)add(new THREE.BoxGeometry(2.3,.9,4.4),M(0xc49a6c,{roughness:.5}),i*2.32,.45,-10.9);
   add(new THREE.BoxGeometry(16.3,.12,.08),M(0x424242),0,.86,-8.68);
   add(new THREE.BoxGeometry(17,7.5,.2),slatM,0,4.6,-13.3);
-  add(new THREE.BoxGeometry(34,8,.3),white,0,12.2,-13.4);
+  add(new THREE.BoxGeometry(34,16,.3),white,0,8,-13.6);
+  const ceil=add(new THREE.PlaneGeometry(34,40),M(0xf1f0ec,{roughness:.9}),0,16,5);ceil.rotation.x=Math.PI/2;ceil.castShadow=false;
+  const glow=new THREE.MeshBasicMaterial({color:0xfff7e8});
+  for(let z=-9;z<=21;z+=5){const l=new THREE.Mesh(new THREE.BoxGeometry(26,.05,.4),glow);l.position.set(0,15.95,z);sc.add(l)}
   const pres=add(new THREE.BoxGeometry(8,.08,1.2),M(0xf4f3ef,{roughness:.6}),0,1.66,-11.6);
   add(new THREE.BoxGeometry(8,.7,.05),M(0x424242,{roughness:.8}),0,1.28,-11.02);
   const SUITS=[0x2a2f38,0x3a404b,0x2b3546,0x45403a,0x30343a],SKINS=[0xe2bb98,0xd6a985,0xc99b78,0xecc8a8],HAIR=[0x2b2420,0x6d6258,0xb9b4ad,0x3d2f25];
@@ -466,12 +469,12 @@ function initHall(){
     for(const s of seats){if(Math.abs(s.g.position.x-x)>3||Math.abs(s.g.position.z-z)>3)continue;pv.set(x,s.g.position.y+.5,z);s.g.worldToLocal(pv);if(Math.abs(pv.x)<1.45&&pv.z>-1.15&&pv.z<.5)return false}return true};
   const pois=seats.filter(s=>s.key).map(s=>({id:s.key,x:s.g.position.x,z:s.g.position.z})).concat([{id:"pult",x:-4.6,z:-8.4},{id:"praes",x:0,z:-8.4}]);
   const labels={};for(const k in KEYIDX){const d=document.createElement("div");d.className="lab";$("labels").appendChild(d);labels[k]=d}
-  Object.assign(H3,{av,keys:{},rot:0,near:null,r,sc,cam,seats,order,labels,folder,F,mode:"hall",yaw:0,pitch:10,tgt:new THREE.Vector3(0,1,-4),pos:new THREE.Vector3(0,26,34),look:new THREE.Vector3(0,1,-5),t:0,sign:0});
+  Object.assign(H3,{av,keys:{},rot:0,near:null,r,sc,cam,seats,order,labels,folder,F,mode:"hall",yaw:0,pitch:12.5,tgt:new THREE.Vector3(1.4,1,-2.5),pos:new THREE.Vector3(0,14,30),look:new THREE.Vector3(0,1,-5),t:0,sign:0});
   const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?58:44;cam.updateProjectionMatrix()};
   H3.ro=new ResizeObserver(size);H3.ro.observe(fig);size();
   let drag=null;
   cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw:H3.yaw,pitch:H3.pitch,rot:H3.rot};H3.mode="hall";camBtns();cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener("pointermove",e=>{if(!drag)return;H3.yaw=Math.max(-1,Math.min(1,drag.yaw-(e.clientX-drag.x)*.006));H3.pitch=Math.max(3,Math.min(17,drag.pitch+(e.clientY-drag.y)*.03))});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;H3.yaw=Math.max(-1,Math.min(1,drag.yaw-(e.clientX-drag.x)*.006));H3.pitch=Math.max(3,Math.min(15,drag.pitch+(e.clientY-drag.y)*.03))});
   const up=()=>{drag=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
   H3.calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const v=new THREE.Vector3(),fp=new THREE.Vector3();
@@ -481,7 +484,7 @@ function initHall(){
     av.visible=false;
     if(H3.mode==="me"&&me){const p=me.g.position,d=new THREE.Vector3(p.x-F.x,0,p.z-F.z).normalize();goalP=new THREE.Vector3(p.x+d.x*3.4,p.y+3,p.z+d.z*3.4);goalL=new THREE.Vector3(p.x*.4,.9,-9)}
     else if(H3.signing&&H3.sign<35&&!drag){goalL=folder.position.clone();goalP=new THREE.Vector3(folder.position.x*.6,folder.position.y+5,folder.position.z+7)}
-    else{const yw=H3.yaw+(drag||H3.calm?0:Math.sin(H3.t*.15)*.12),R=15.5;goalL=H3.tgt;goalP=new THREE.Vector3(goalL.x+Math.sin(yw)*R,H3.pitch,goalL.z+Math.cos(yw)*R)}
+    else{const yw=H3.yaw+(drag||H3.calm?0:Math.sin(H3.t*.15)*.12),R=innerWidth<520?20:21;goalL=H3.tgt;goalP=new THREE.Vector3(goalL.x+Math.sin(yw)*R,H3.pitch,goalL.z+Math.cos(yw)*R)}
     H3.pos.lerp(goalP,lf);H3.look.lerp(goalL,lf);cam.position.copy(H3.pos);cam.lookAt(H3.look);
     // Unterzeichnung: die Schlussakte wandert von Tisch zu Tisch
     const signing=H3.signing;
@@ -496,7 +499,7 @@ function initHall(){
     r.render(sc,cam);
     const w=fig.clientWidth,h=fig.clientHeight;
     seats.forEach(s=>{if(!s.key)return;s.g.getWorldPosition(v);v.y+=2;v.project(cam);const L=labels[s.key];
-      L.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`;L.hidden=v.z>1});
+      const lw=(L.offsetWidth||60)/2+6,lx=Math.max(lw,Math.min(w-lw,(v.x*.5+.5)*w));L.style.transform=`translate(${lx}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`;L.hidden=v.z>1});
   };
   loop();H3.ok=true;
 }
