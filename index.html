@@ -174,7 +174,8 @@ ol.best{margin:6px 0 0;padding-left:22px;display:grid;gap:4px;font-size:15px}ol.
 @media(prefers-reduced-motion:reduce){#tutHi{transition:none}}
 
 /* ---------- Canva-Look: Vorlage „Startup“ ---------- */
-body{background:var(--bg) radial-gradient(60vw 40vw at 85% 8%,rgba(160,206,253,.55),transparent 70%) no-repeat;background-attachment:fixed}
+body{background:var(--bg)}
+body::after{content:"";position:fixed;right:-14vw;top:-18vw;width:62vw;height:46vw;border-radius:50%;background:rgba(160,206,253,.5);filter:blur(70px);pointer-events:none;z-index:-1}
 body::before{content:"";position:fixed;left:-10vw;bottom:-12vw;width:45vw;height:45vw;border-radius:50%;background:rgba(160,206,253,.38);filter:blur(60px);pointer-events:none;z-index:-1}
 h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.02}
 .top{background:transparent;color:var(--ink);padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:8px}
@@ -242,6 +243,29 @@ h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.02}
 .lab .q{margin-left:-.22em}
 .facts b{font-size:clamp(18px,2vw,22px);overflow-wrap:anywhere;hyphens:manual}
 .foot .ki{margin:10px 0 0;font-weight:700;color:var(--ink)}
+.evcard{background:var(--pale);color:#424242;border:1.5px solid #424242;box-shadow:none;border-radius:18px}
+.evcard h2{color:#424242}.evcard .note{color:#5E6266}
+.news div{background:#fff;color:#2b2b2b;border:1.5px solid #424242}
+.news small{color:#5E6266;border-bottom-color:#424242}
+#signbar{background:#424242;color:#fff;border-radius:999px;padding:7px 16px;box-shadow:0 0 0 2px #A0CEFD}
+.hint{background:rgba(66,66,66,.78);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px}
+.flash{background:var(--pale);color:#424242;border:1.5px solid #424242;border-left-width:6px;border-radius:14px;padding:10px 14px}
+.stars i{background:#C3CAD0}.stars i.on{background:#424242}
+.steps span{transition:background .2s}
+.steps span:not(.on):not(.done){opacity:.6}
+/* Während des Spiels: Kopf kompakt, damit Saal und Frage auf den Beamer passen */
+body.play .top{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+body.play .top .in{gap:10px}
+body.play .top .head{padding-bottom:8px}
+body.play .top .sub,body.play .top .in>div:nth-child(2) p{display:none}
+body.play .top h1{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.035em}
+@media(max-width:560px){
+ .steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-inline:-2px;padding-inline:2px}
+ .steps::-webkit-scrollbar{display:none}
+ .steps span{flex:none}
+ .top .brand{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.steps span{transition:none}}
 </style>
 
 <header class="top"><div class="in">
@@ -557,17 +581,17 @@ function flash(t){const f=$("flash");if(!f)return;f.textContent=t;f.hidden=false
 function unlock(id){if(id&&!S.cards.includes(id)){S.cards.push(id);return true}return false}
 const sign=v=>v>1?0:v>0?0:v<-1?2:v<0?2:1;
 function hud(){
-  document.body.classList.toggle("cls",S.view==="class");
+  document.body.classList.toggle("cls",S.view==="class");document.body.classList.toggle("play",S.view!=="intro");
   $("kv").textContent=S.k;$("kb").style.width=S.k+"%";
   $("zv").textContent=S.z;$("zb").style.width=S.z+"%";
   $("tv").textContent=S.tr;$("trb").style.width=S.tr+"%";
   $("zl").textContent=S.del?"Ziele: "+DEL[S.del].n:"Ziele deiner Delegation";
   $("cnt").textContent=agree()+" / 35";
-  $("mo").textContent=Math.max(0,S.mo)+" Monate";$("tok").textContent=S.tok;
+  {const m=Math.max(0,S.mo);$("mo").textContent=m+(m===1?" Monat":" Monate")}$("tok").textContent=S.tok;
   $("arch").textContent="Archiv ("+S.cards.length+"/"+Object.keys(CARDS).length+")";
   const v=S.view==="archive"?S.prev:S.view;
   const idx=v==="class"?(CL.g?(CL.g.phase==="end"?5:CL.g.phase==="lobby"?0:1+CL.g.round):0):({intro:0,round:1+S.r,event:1+S.r,end:5,after:6,quiz:7}[v]??0);
-  $("steps").innerHTML=STEPS.map((t,i)=>`<span class="${i===idx?"on":i<idx?"done":""}">${t}</span>`).join("");
+  {const st=$("steps");st.innerHTML=STEPS.map((t,i)=>`<span class="${i===idx?"on":i<idx?"done":""}"${i===idx?' aria-current="step"':""}>${t}</span>`).join("");const on=st.querySelector(".on");if(on&&st.scrollWidth>st.clientWidth)st.scrollLeft=on.offsetLeft-st.offsetLeft-(st.clientWidth-on.offsetWidth)/2}
   seats();
 }
 function best(){try{return JSON.parse(localStorage.getItem("helsinki1975-best")||"[]")}catch(e){return[]}}
